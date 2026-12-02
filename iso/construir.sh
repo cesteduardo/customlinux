@@ -55,7 +55,8 @@ lb config \
   --bootappend-live "boot=live components quiet splash locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo username=solos hostname=solos user-fullname=solOS"
 
 passo "Menu de boot da solOS (BIOS e EFI): fundo preto, a marca, 3 segundos"
-cp -r /usr/share/live/build/bootloaders config/bootloaders
+# o lb config já cria config/bootloaders vazia: copia o conteúdo, não a pasta
+cp -rT /usr/share/live/build/bootloaders config/bootloaders
 cp "$AQUI/iso/boot/splash.svg" config/bootloaders/splash.svg
 sed -i 's/^timeout 0$/timeout 30/' config/bootloaders/isolinux/isolinux.cfg
 sed -i -e 's/^menu title Boot menu.*/menu title solOS/' -e 's/menu label ^Utilities/menu label ^Utilitarios/' -e 's/menu title Utilities/menu title Utilitarios/' -e 's/menu label ^Back../menu label ^Voltar/' config/bootloaders/syslinux_common/menu.cfg
@@ -74,9 +75,14 @@ passo "Lista de pacotes"
 live-boot
 live-config
 live-config-systemd
-user-setup
 calamares
 calamares-settings-debian
+# a ISO é feita sem "recomendados", então estes entram pelo nome:
+# o user-setup cria o usuário da sessão live (sem ele, o login automático
+# falha), o dosfstools formata a partição EFI e o squashfs-tools é do Calamares
+user-setup
+dosfstools
+squashfs-tools
 plymouth
 plymouth-themes
 # firmware e microcódigo para máquinas reais (na VM, sobram)
@@ -103,7 +109,7 @@ rm -rf "$FONTES"/*/.git
 
 passo "O repositório da solOS dentro da imagem"
 mkdir -p config/includes.chroot/opt/solos/repo
-tar -C "$AQUI" --exclude=.git --exclude=docs --exclude=iso -cf - . | tar -C config/includes.chroot/opt/solos/repo -xf -
+tar -C "$AQUI" --exclude=.git --exclude=docs --exclude=iso --exclude=_iso -cf - . | tar -C config/includes.chroot/opt/solos/repo -xf -
 
 passo "Gancho: roda o install.sh da solOS dentro da imagem"
 cat > config/hooks/normal/9100-solos.hook.chroot <<'GANCHO'

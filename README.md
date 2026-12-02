@@ -59,6 +59,13 @@ o Calamares, o instalador gráfico, para gravar o sistema no disco.
 sudo iso/construir.sh
 ```
 
+- **Fora do Debian** (Arch, CachyOS, Fedora), com o Docker ligado. A ISO
+  sai em `_iso/`:
+
+```bash
+sudo iso/construir-no-docker.sh
+```
+
 Na VM, reserve 2 núcleos, 4 GB de RAM e 25 GB de disco. Ative o EFI se
 quiser testar o boot moderno; o BIOS também funciona.
 
