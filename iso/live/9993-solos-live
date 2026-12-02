@@ -1,0 +1,24 @@
+#!/bin/sh
+# solOS: só na sessão live (roda pelo live-config a cada boot da ISO).
+# Tudo aqui é escrito na camada temporária da sessão: o Calamares copia o
+# sistema da imagem, e não daqui, então nada disto vai para o computador
+# onde a solOS for instalada.
+
+USUARIO=$(awk -F: '$3 == 1000 { print $1; exit }' /etc/passwd)
+[ -n "$USUARIO" ] || exit 0
+
+# 1. entra direto no desktop, sem tela de login
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/60-solos-live.conf <<CONF
+[Seat:*]
+autologin-user=$USUARIO
+autologin-user-timeout=0
+autologin-session=xfce
+CONF
+
+# 2. "Instalar a solOS" fica à mão: primeiro ícone da dock
+RC="/home/$USUARIO/.config/xfce4/panel/docklike-10.rc"
+if [ -f "$RC" ] && ! grep -q solos-instalar "$RC"; then
+  sed -i 's|^pinned=|pinned=/usr/share/applications/solos-instalar.desktop;|' "$RC"
+fi
+exit 0

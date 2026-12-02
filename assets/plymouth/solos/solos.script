@@ -1,6 +1,6 @@
 # solOS: abertura do boot. A mesma abertura de vidro de grbrands.com.br:
 # o azulejo de vidro com a marca, o vidro que se dissolve, e o lema
-# "Innovate Always." embaixo. Os quadros (q00..q93.png) foram tirados da
+# "Innovate Always." embaixo. Os quadros (q00..q88.png) foram tirados da
 # animação do próprio site; aqui eles tocam no tempo original e cada um se
 # funde no seguinte, a 50 quadros por segundo. O último fica até a tela de
 # entrada abrir.
@@ -8,7 +8,7 @@
 Window.SetBackgroundTopColor(0, 0, 0);
 Window.SetBackgroundBottomColor(0, 0, 0);
 
-N = 94;
+N = 89;
 tempo[0] = 0.0;
 tempo[1] = 0.067;
 tempo[2] = 0.1;
@@ -98,11 +98,6 @@ tempo[85] = 3.4;
 tempo[86] = 3.467;
 tempo[87] = 3.5;
 tempo[88] = 3.533;
-tempo[89] = 3.567;
-tempo[90] = 3.6;
-tempo[91] = 3.667;
-tempo[92] = 3.7;
-tempo[93] = 3.733;
 
 for (i = 0; i < N; i = i + 1) {
   if (i < 10) nome = "q0" + i + ".png";

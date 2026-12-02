@@ -54,6 +54,18 @@ lb config \
   --build-with-chroot false \
   --bootappend-live "boot=live components quiet splash locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo username=solos hostname=solos user-fullname=solOS"
 
+passo "Menu de boot da solOS (BIOS e EFI): fundo preto, a marca, 3 segundos"
+cp -r /usr/share/live/build/bootloaders config/bootloaders
+cp "$AQUI/iso/boot/splash.svg" config/bootloaders/splash.svg
+sed -i 's/^timeout 0$/timeout 30/' config/bootloaders/isolinux/isolinux.cfg
+sed -i 's/^menu title Boot menu$/menu title solOS/' config/bootloaders/syslinux_common/menu.cfg
+sed -i -e 's/menu label ^Live system (@FLAVOUR@)/menu label ^Iniciar a solOS/' \
+       -e 's/menu label Live system (@FLAVOUR@ fail-safe mode)/menu label Iniciar a solOS (modo de segurança)/' \
+  config/bootloaders/syslinux_common/live.cfg.in
+# GRUB (EFI): contagem de 3 segundos e nada de bipe ao abrir
+sed -i -e 's/^set default=0$/set default=0\nset timeout=3/' -e '/^insmod play$/d' -e '/^play 960 440/d' \
+  config/bootloaders/grub-pc/config.cfg
+
 passo "Lista de pacotes"
 {
   grep -vE '^\s*(#|$)' "$AQUI/packages/desktop.list"
@@ -102,6 +114,18 @@ SOLOS_FONTES=/opt/solos/fontes bash /opt/solos/repo/install.sh --iso --sem-firmw
 rm -rf /opt/solos
 GANCHO
 chmod +x config/hooks/normal/9100-solos.hook.chroot
+
+cat > config/hooks/normal/9100-solos-rotulos.hook.binary <<'GANCHO'
+#!/bin/sh
+# os rótulos do menu do GRUB são gerados pelo live-build: aqui viram solOS
+[ -f boot/grub/grub.cfg ] && sed -i -e 's/Live system (amd64 fail-safe mode)/Iniciar a solOS (modo de segurança)/g' \
+  -e 's/Live system (amd64)/Iniciar a solOS/g' -e 's/Live system/solOS/g' boot/grub/grub.cfg
+true
+GANCHO
+chmod +x config/hooks/normal/9100-solos-rotulos.hook.binary
+
+passo "Sessão live: entra direto no desktop, com \"Instalar a solOS\" na dock"
+install -Dm755 "$AQUI/iso/live/9993-solos-live" config/includes.chroot/usr/lib/live/config/9993-solos-live
 
 passo "Atalho \"Instalar a solOS\" na sessão live"
 mkdir -p config/includes.chroot/etc/skel/Desktop config/includes.chroot/usr/share/applications
