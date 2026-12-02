@@ -267,6 +267,58 @@ caso('busca sem resultado diz que não achou', async (nav) => {
   await page.context().close();
 });
 
+
+caso('celular em pé: tudo pelo toque, aviso de virar, janela arrasta com o dedo', async (nav) => {
+  const page = await abrir(nav, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'pt-BR' });
+  confere(await page.isVisible('#virar'), 'sem o aviso de virar');
+  await page.tap('#ligar');
+  await page.waitForSelector('#tela-entrada[data-ativa]', { state: 'attached' });
+  await page.tap('#entrada-ir');
+  await page.waitForSelector('#tela-desktop[data-ativa]', { state: 'attached' });
+  const tela = await page.locator('#tela').boundingBox();
+  confere(Math.abs(tela.width - 390) < 1 && tela.y > 100, `tela fora do lugar: ${JSON.stringify(tela)}`);
+  await page.tap('#dock [data-app=arquivos]');
+  await page.waitForSelector('.janela[data-app=arquivos]:not(.abrindo)');
+  await page.waitForTimeout(300);
+  const antes = await page.locator('.janela[data-app=arquivos]').boundingBox();
+  const barra = await page.locator('.janela[data-app=arquivos] .janela-titulo').boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const x0 = barra.x + barra.width / 3, y0 = barra.y + barra.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+  for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + i * 10, y: y0 + i * 5 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const depois = await page.locator('.janela[data-app=arquivos]').boundingBox();
+  confere(Math.abs(depois.x - antes.x - 60) < 3 && Math.abs(depois.y - antes.y - 30) < 3, `o dedo arrastou ${depois.x - antes.x}, ${depois.y - antes.y}`);
+  confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  await page.context().close();
+});
+
+caso('deitado não mostra o aviso de virar', async (nav) => {
+  const page = await abrir(nav, { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  confere(!(await page.isVisible('#virar')), 'aviso de virar com o aparelho deitado');
+  await page.context().close();
+});
+
+caso('desempenho: abrir e fechar 5 janelas sem quadro acima de 50 ms', async (nav) => {
+  const page = await noDesktop(nav, { reducedMotion: 'no-preference' });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    window.__longos = [];
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__longos.push(Math.round(e.duration)))).observe({ type: 'long-animation-frame' });
+  });
+  for (const id of ['arquivos', 'navegador', 'terminal', 'escritor', 'configuracoes']) {
+    await page.click(`#dock [data-app=${id}]`);
+    await page.waitForTimeout(260);
+  }
+  for (const id of ['arquivos', 'navegador', 'terminal', 'escritor', 'configuracoes']) {
+    await page.click(`.janela[data-app=${id}] [data-fechar]`);
+    await page.waitForTimeout(200);
+  }
+  const longos = await page.evaluate(() => window.__longos);
+  confere(longos.every((d) => d <= 50), `quadros longos: ${longos.join(', ')} ms`);
+  await page.context().close();
+});
+
 // ------------------------------------------------------------------ roda
 const navegador = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
 let falhou = false;

@@ -6,8 +6,10 @@ import { montarEntrada } from './entrada.js';
 import { montarDesktop, definirTema } from './desktop.js';
 import { montarJanelas } from './janelas.js';
 import { montarGaveta } from './gaveta.js';
+import { montarEscala } from './escala.js';
 
-export const vitrine = { lingua: linguaSalva() };
+export const vitrine = { lingua: linguaSalva(), escala: 1 };
+montarEscala(document.getElementById('tela'), document.getElementById('virar'), vitrine);
 
 function trocarLingua(lingua) {
   vitrine.lingua = lingua;
