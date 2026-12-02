@@ -186,6 +186,52 @@ caso('sair volta à entrada e desligar volta à tela apagada', async (nav) => {
   await page.context().close();
 });
 
+
+caso('janela: abre pela dock, marca o ponto, não duplica, arrasta e fecha', async (nav) => {
+  const page = await noDesktop(nav);
+  await page.click('#dock [data-app=arquivos]');
+  await page.waitForSelector('.janela[data-app=arquivos]');
+  await page.waitForSelector('#dock [data-app=arquivos][data-aberto]', { state: 'attached' });
+  await page.click('#dock [data-app=arquivos]');
+  confere(await page.locator('.janela[data-app=arquivos]').count() === 1, 'duplicou');
+  await page.waitForTimeout(300);
+  const antes = await page.locator('.janela[data-app=arquivos]').boundingBox();
+  const barra = await page.locator('.janela[data-app=arquivos] .janela-titulo').boundingBox();
+  await page.mouse.move(barra.x + barra.width / 2, barra.y + barra.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(barra.x + barra.width / 2 + 100, barra.y + barra.height / 2 + 60, { steps: 6 });
+  await page.mouse.up();
+  const depois = await page.locator('.janela[data-app=arquivos]').boundingBox();
+  confere(Math.abs(depois.x - antes.x - 100) < 3 && Math.abs(depois.y - antes.y - 60) < 3, `arrastou ${depois.x - antes.x}, ${depois.y - antes.y}`);
+  await page.click('.janela[data-app=arquivos] [data-fechar]');
+  await page.waitForSelector('.janela[data-app=arquivos]', { state: 'detached' });
+  confere(!(await page.$('#dock [data-app=arquivos][data-aberto]')), 'ponto ficou na dock');
+  confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  await page.context().close();
+});
+
+caso('todo app da dock abre uma janela com conteúdo', async (nav) => {
+  const page = await noDesktop(nav);
+  for (const id of ['arquivos', 'navegador', 'terminal', 'escritor', 'programas', 'configuracoes']) {
+    await page.click(`#dock [data-app=${id}]`);
+    await page.waitForSelector(`.janela[data-app=${id}] .janela-corpo > *`);
+  }
+  confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  await page.context().close();
+});
+
+caso('Configurações alterna o tema junto com o menu da barra, e o Sobre traz a marca e o crédito do som', async (nav) => {
+  const page = await noDesktop(nav);
+  await page.click('#dock [data-app=configuracoes]');
+  await page.click('.janela[data-app=configuracoes] [data-tema=escuro]');
+  confere(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'não escureceu');
+  confere(await page.$eval('#menu-estado [data-tema=escuro]', (b) => b.getAttribute('aria-pressed')) === 'true', 'menu da barra fora de sincronia');
+  await page.click('.janela[data-app=configuracoes] [data-pagina=sobre]');
+  const sobre = await page.textContent('.janela[data-app=configuracoes] .janela-corpo');
+  confere(/solOS/.test(sobre) && /JAMBATI/.test(sobre) && /CC BY 4\.0/.test(sobre), `sobre: ${sobre.slice(0, 120)}`);
+  await page.context().close();
+});
+
 // ------------------------------------------------------------------ roda
 const navegador = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
 let falhou = false;
