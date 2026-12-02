@@ -68,16 +68,16 @@
       <property name="launcher-show-description" type="bool" value="false"/>
       <property name="launcher-show-tooltip" type="bool" value="false"/>
       <property name="launcher-icon-size" type="int" value="4"/>
-      <property name="category-icon-size" type="int" value="0"/>
+      <property name="category-icon-size" type="int" value="1"/>
       <property name="category-show-name" type="bool" value="true"/>
-      <property name="position-categories-horizontal" type="bool" value="true"/>
+      <property name="position-categories-horizontal" type="bool" value="false"/>
       <property name="position-search-alternate" type="bool" value="false"/>
       <property name="position-commands-alternate" type="bool" value="true"/>
       <property name="position-profile-alternate" type="bool" value="true"/>
       <property name="hover-switch-category" type="bool" value="true"/>
-      <property name="menu-width" type="int" value="660"/>
-      <property name="menu-height" type="int" value="520"/>
-      <property name="menu-opacity" type="int" value="92"/>
+      <property name="menu-width" type="int" value="760"/>
+      <property name="menu-height" type="int" value="640"/>
+      <property name="menu-opacity" type="int" value="100"/>
       <property name="profile-shape" type="int" value="0"/>
       <property name="default-category" type="int" value="0"/>
       <property name="favorites" type="array">
@@ -85,8 +85,11 @@
         <value type="string" value="thunar.desktop"/>
         <value type="string" value="xfce4-terminal.desktop"/>
         <value type="string" value="org.gnome.Software.desktop"/>
+        <value type="string" value="escritor.desktop"/>
         <value type="string" value="org.xfce.mousepad.desktop"/>
+        <value type="string" value="solos-busca.desktop"/>
         <value type="string" value="solos-aparencia.desktop"/>
+        <value type="string" value="solos-dock.desktop"/>
         <value type="string" value="xfce-settings-manager.desktop"/>
       </property>
       <property name="show-command-settings" type="bool" value="true"/>

@@ -1,18 +1,35 @@
 #!/usr/bin/env bash
 # solos-sessao: roda uma vez a cada login (autostart).
-# Reaplica a aparência escolhida, inclusive o papel de parede em monitores
-# que não existiam no login anterior, e liga o compositor.
+# Aplica a aparência escolhida (inclusive o papel de parede em monitores
+# novos), garante os atalhos, liga o compositor e solta a dock do chão.
 set -u
-
-# picom: o vidro. Se a GPU não aceitar GLX (máquina virtual, driver muito
-# antigo), cai para o modo xrender, sem desfoque, mas com cantos e sombra.
 EU=$(id -un)
-# espera o gerenciador de janelas: se o picom subir antes dele, perde a
-# disputa pela tela e sai
+
+# 1. aparência primeiro: tema e papel de parede antes de qualquer outra coisa
+solos-aparencia aplicar
+
+# 2. atalhos da solOS. O xfsettingsd regrava esse canal na primeira vez,
+# então eles entram aqui, e só se ainda não existirem: o que o usuário
+# mudar depois, fica.
+atalho() {
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" >/dev/null 2>&1 ||
+    xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" --create -t string -s "$2"
+}
+atalho '<Super>space' solos-busca
+atalho '<Super>a' xfce4-popup-whiskermenu
+atalho '<Super>e' thunar
+atalho '<Super>t' xfce4-terminal
+atalho '<Super>n' 'gtk-launch escritor'
+atalho '<Super>d' 'solos-aparencia alternar'
+
+# 3. picom: o vidro. Espera o gerenciador de janelas (se subir antes dele,
+# o picom perde a disputa pela tela e sai) e confere se ficou de pé. Se a
+# GPU não aceitar GLX (máquina virtual, driver muito antigo), cai para o
+# modo xrender: sem desfoque, mas com cantos e sombra.
 for _ in $(seq 1 20); do pgrep -u "$EU" -x xfwm4 >/dev/null && break; sleep 0.25; done
-sleep 0.8
+sleep 0.5
 if ! pgrep -u "$EU" -x picom >/dev/null; then
-  for tentativa in 1 2 3; do
+  for _ in 1 2 3; do
     picom --config /etc/xdg/picom/solos.conf --daemon 2>/dev/null ||
       picom --config /etc/xdg/picom/solos.conf --backend xrender --daemon 2>/dev/null
     sleep 1
@@ -20,9 +37,7 @@ if ! pgrep -u "$EU" -x picom >/dev/null; then
   done
 fi
 
-solos-aparencia aplicar
-
-# dock flutuante: o xfce4-panel não tem margem, então a dock fica em
+# 4. dock flutuante: o xfce4-panel não tem margem, então a dock fica em
 # posição livre (p=0), com o centro calculado a partir da tela principal.
 # 12 px de folga embaixo, como a pílula da One UI.
 if command -v xrandr >/dev/null; then
@@ -33,5 +48,4 @@ if command -v xrandr >/dev/null; then
       -s "p=0;x=$((W / 2));y=$((H - 12 - ALT / 2))"
   fi
 fi
-
 exit 0

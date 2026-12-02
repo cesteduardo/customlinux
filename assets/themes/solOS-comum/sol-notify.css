@@ -1,11 +1,14 @@
 /* solOS: avisos. Carregado pelo xfce4-notifyd (tema solOS). */
 /* ---------- avisos: cartão de vidro no canto, como na One UI ---------- */
 #XfceNotifyWindow {
-  background-color: @sol_vidro_forte;
-  border-radius: 22px;
-  border: 1px solid @sol_anel;
-  box-shadow: inset 0 1px @sol_aro;
-  padding: 6px;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, @vidro_topo, @vidro_base);
+  border-radius: 0;
+  border: none;
+  box-shadow: inset 0 0 0 1px @vidro_aro,
+              inset 0 1px 1px @vidro_luz,
+              inset 0 -1px 2px @vidro_fundo;
+  padding: 8px;
 }
 #XfceNotifyWindow #summary { font-weight: 700; color: @window_fg_color; }
 #XfceNotifyWindow #body { color: @sol_tinta_2; }

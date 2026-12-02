@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ocultar a dock
+Name[en]=Auto-hide dock
+Comment=Alterna entre ocultar sempre e recolher só quando uma janela encosta
+Exec=solos-dock alternar
+Icon=solos-dock
+Categories=Settings;DesktopSettings;
+Keywords=dock;ocultar;esconder;autohide;painel;
+StartupNotify=false

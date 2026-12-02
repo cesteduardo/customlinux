@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=solOS-Escuro
+Comment=Ícones da solOS sobre o Adwaita e o MoreWaita
+Inherits=MoreWaita,Adwaita,AdwaitaLegacy,hicolor
+Directories=apps/scalable
+
+[apps/scalable]
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications

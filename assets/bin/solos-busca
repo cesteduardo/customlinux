@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# solos-busca: a busca do sistema (Super + Espaço), no espírito do Spotlight.
+#
+# Uma caixa no centro da tela. Enquanto você digita, ela filtra aplicativos
+# e arquivos da sua pasta pessoal. Enter abre o que estiver selecionado; se
+# nada servir, o texto digitado vira uma pesquisa no navegador padrão.
+set -u
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+modo=$(cat "$CFG/solos/aparencia" 2>/dev/null || echo claro)
+TEMA=/usr/share/solos/rofi/solos-$modo.rasi
+
+# aplicativos: nome, ícone e arquivo .desktop (sistema, usuário e Flatpak)
+apps() {
+  python3 - <<'PY'
+import configparser, glob, os
+vistos = set()
+pastas = [os.path.expanduser("~/.local/share/applications"),
+          os.path.expanduser("~/.local/share/flatpak/exports/share/applications"),
+          "/var/lib/flatpak/exports/share/applications", "/usr/share/applications"]
+lang = (os.environ.get("LANG") or "pt_BR").split(".")[0]
+for pasta in pastas:
+    for f in sorted(glob.glob(pasta + "/*.desktop")):
+        id_ = os.path.basename(f)
+        if id_ in vistos:
+            continue
+        c = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            c.read(f, encoding="utf-8")
+            e = c["Desktop Entry"]
+        except Exception:
+            continue
+        if e.get("NoDisplay", "false") == "true" or e.get("Hidden", "false") == "true":
+            continue
+        if e.get("Type", "Application") != "Application":
+            continue
+        nome = e.get(f"Name[{lang}]") or e.get(f"Name[{lang[:2]}]") or e.get("Name")
+        if not nome:
+            continue
+        vistos.add(id_)
+        print(f"{nome}\0icon\x1f{e.get('Icon', 'application-x-executable')}\x1fmeta\x1f{id_} {e.get('Keywords', '')}\x1finfo\x1fapp:{f}")
+PY
+}
+
+# arquivos: só a pasta pessoal, sem ocultos, até 4 níveis e 4000 itens
+arquivos() {
+  find "$HOME" -mindepth 1 -maxdepth 4 \( -name '.*' -prune \) -o \
+    \( -type f -o -type d \) -print 2>/dev/null | head -n 4000 |
+  while IFS= read -r p; do
+    rel=${p#"$HOME"/}
+    if [ -d "$p" ]; then icone=folder; else
+      case "${p,,}" in
+        *.png|*.jpg|*.jpeg|*.webp|*.gif|*.svg) icone=image-x-generic ;;
+        *.pdf) icone=application-pdf ;;
+        *.mp3|*.flac|*.ogg|*.wav|*.m4a) icone=audio-x-generic ;;
+        *.mp4|*.mkv|*.webm|*.mov) icone=video-x-generic ;;
+        *.md|*.txt) icone=text-x-generic ;;
+        *) icone=text-x-generic ;;
+      esac
+    fi
+    printf '%s\0icon\x1f%s\x1fmeta\x1f%s\n' "$(basename "$p")  ·  ~/${rel%/*}" "$icone" "$rel"
+  done
+}
+
+LISTA=$(mktemp)
+trap 'rm -f "$LISTA"' EXIT
+{ apps; arquivos; printf 'Pesquisar na web\0icon\x1fweb-browser\x1fmeta\x1fweb internet google\n'; } > "$LISTA"
+TOTAL=$(wc -l < "$LISTA")
+
+# -format: índice da linha escolhida | texto digitado (índice -1 = nada casou)
+saida=$(rofi -dmenu -i -show-icons -matching fuzzy -sort -sorting-method fzf \
+  -theme "$TEMA" -p "" -mesg "" -format 'i|f' -no-fixed-num-lines < "$LISTA") || exit 0
+indice=${saida%%|*}
+texto=${saida#*|}
+
+web() {
+  [ -n "$1" ] || exit 0
+  q=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote_plus(sys.argv[1]))' "$1")
+  xdg-open "https://duckduckgo.com/?q=$q" >/dev/null 2>&1 &
+}
+
+if [ "$indice" -lt 0 ] 2>/dev/null || [ "$indice" -ge $((TOTAL - 1)) ]; then
+  web "$texto"
+  exit 0
+fi
+linha=$(sed -n "$((indice + 1))p" "$LISTA" | tr '\0\037' '\n\n')
+info=$(printf '%s\n' "$linha" | awk '/^app:/{print; exit}')
+if [ -n "$info" ]; then
+  id=$(basename "${info#app:}" .desktop)
+  gtk-launch "$id" >/dev/null 2>&1 &
+else
+  rel=$(printf '%s\n' "$linha" | awk 'p{print; exit} /^meta$/{p=1}')
+  xdg-open "$HOME/$rel" >/dev/null 2>&1 &
+fi

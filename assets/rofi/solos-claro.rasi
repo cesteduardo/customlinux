@@ -1,0 +1,58 @@
+/* solOS: busca (Super + Espaço), tema claro.
+   Um cartão de vidro no centro, na receita de grbrands.com.br/frames:
+   película em gradiente e aro claro; o desfoque é do picom. */
+* {
+  font: "Inter 12";
+  background-color: transparent;
+  text-color: #1c1c1e;
+  tinta-2: #6e6e76;
+}
+window {
+  transparency: "real";
+  location: north;
+  y-offset: 22%;
+  width: 680px;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgba(252, 252, 253, 86%), rgba(247, 247, 248, 78%));
+  border: 1px;
+  border-color: rgba(255, 255, 255, 75%);
+  border-radius: 24px;
+  padding: 14px;
+}
+mainbox { spacing: 10px; children: [ inputbar, listview ]; }
+inputbar {
+  background-color: rgba(14, 14, 16, 6%);
+  border-radius: 99px;
+  padding: 12px 18px;
+  spacing: 10px;
+  children: [ icon-busca, entry ];
+}
+icon-busca {
+  expand: false;
+  filename: "system-search-symbolic";
+  size: 20px;
+  vertical-align: 0.5;
+}
+entry {
+  placeholder: "Buscar apps, arquivos ou na web";
+  placeholder-color: @tinta-2;
+  cursor: text;
+  vertical-align: 0.5;
+}
+prompt { enabled: false; }
+listview {
+  lines: 7;
+  fixed-height: false;
+  dynamic: true;
+  scrollbar: false;
+  spacing: 2px;
+}
+element {
+  padding: 9px 12px;
+  border-radius: 14px;
+  spacing: 12px;
+}
+element selected { background-color: rgba(14, 14, 16, 8%); }
+element-icon { size: 28px; vertical-align: 0.5; }
+element-text { vertical-align: 0.5; highlight: bold; }
+message { enabled: false; }

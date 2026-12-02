@@ -86,10 +86,12 @@ scrollbar:hover slider { min-width: 9px; min-height: 9px; }
    é do picom. O aro de cima é o fio de luz do vidro líquido.
    ================================================================ */
 .xfce4-panel.background {
-  background-color: @sol_vidro;
-  background-image: none;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, @vidro_topo, @vidro_base);
   border: none;
-  box-shadow: inset 0 1px @sol_aro, inset 0 -1px @sol_anel;
+  box-shadow: inset 0 0 0 1px @vidro_aro,
+              inset 0 1px 1px @vidro_luz,
+              inset 0 -1px 2px @vidro_fundo;
 }
 .xfce4-panel.background button {
   border-radius: 99px;
@@ -112,14 +114,14 @@ scrollbar:hover slider { min-width: 9px; min-height: 9px; }
 }
 #whiskermenu-button { padding: 0 10px; }
 
-/* ---------- menu Whisker: a gaveta de apps, um cartão de vidro ----------
-   (a película é a opacidade do próprio Whisker, menu-opacity=92: abaixo de
-   100 ele pede uma janela com canal alfa, e o picom desfoca o que está atrás) */
+/* ---------- menu Whisker: a gaveta de apps, um cartão de papel ----------
+   Opaca de propósito: com canal alfa, o Whisker às vezes abre vazio até o
+   cursor se mexer. O canto de 26 e a sombra são do picom; aqui o raio fica
+   zerado para o GTK não pintar quinas pretas fora da curva. */
 #whiskermenu-window {
-  background-color: @popover_bg_color;
-  border-radius: 26px;
-  border: 1px solid @sol_anel;
-  box-shadow: inset 0 1px @sol_aro;
+  background-color: @view_bg_color;
+  border-radius: 0;
+  border: none;
 }
 #whiskermenu-window entry {
   border-radius: 99px;

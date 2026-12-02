@@ -1,5 +1,5 @@
 [user]
-pinned=/usr/share/applications/firefox-esr.desktop;/usr/share/applications/thunar.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/org.xfce.mousepad.desktop;/usr/share/applications/org.gnome.Software.desktop;/usr/share/applications/xfce-settings-manager.desktop;
+pinned=/usr/share/applications/firefox-esr.desktop;/usr/share/applications/thunar.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/escritor.desktop;/usr/share/applications/org.gnome.Software.desktop;/usr/share/applications/xfce-settings-manager.desktop;
 onlyDisplayVisible=false
 onlyDisplayScreen=false
 forceIconSize=true

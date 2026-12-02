@@ -34,8 +34,7 @@ done
 
 # Versões exatas dos temas de terceiros (reprodutível: o mesmo commit
 # que foi testado e fotografado).
-WHITESUR_ICONES=73d8040da51a9ed74e47c7366e7e9ff437601a5c
-WHITESUR_CURSORES=e190baf618ed95ee217d2fd45589bd309b37672b
+MOREWAITA=4cc08e84c77a3ebc5c20026282df93f67b5b44df
 
 passo() { printf '\n\033[1;38;2;228;50;42m●\033[0m \033[1m%s\033[0m\n' "$*"; }
 nota()  { printf '  %s\n' "$*"; }
@@ -71,31 +70,42 @@ fi
 apt-get install -y --no-install-recommends "${PACOTES[@]}"
 
 # ---------------------------------------------------------------------
-passo "Ícones e cursores WhiteSur (estilo macOS, GPL-3.0)"
+passo "Ícones: Adwaita e MoreWaita (GPL-3.0), com três peças da solOS"
 OBRA=$(mktemp -d)
 trap 'rm -rf "$OBRA"' EXIT
-baixar() {  # baixar <repo> <commit> <destino>
+if [ ! -f /usr/share/icons/MoreWaita/index.theme ]; then
   git -c advice.detachedHead=false clone --quiet --filter=blob:none \
-    "https://github.com/vinceliuice/$1" "$3"
-  git -C "$3" checkout --quiet "$2"
-}
-if [ ! -d /usr/share/icons/WhiteSur-orange ]; then
-  baixar WhiteSur-icon-theme "$WHITESUR_ICONES" "$OBRA/icones"
-  # variante laranja: pastas da cor do sol, sem o azul do macOS. O
-  # vermelho da solOS fica para ações e estados; as pastas aquecem a tela.
-  (cd "$OBRA/icones" && ./install.sh -d /usr/share/icons -t orange)
+    https://github.com/somepaulo/MoreWaita "$OBRA/morewaita"
+  git -C "$OBRA/morewaita" checkout --quiet "$MOREWAITA"
+  install -d /usr/share/icons/MoreWaita
+  cp -r "$OBRA/morewaita/"{index.theme,scalable,symbolic,16x16,LICENSE} /usr/share/icons/MoreWaita/
+  gtk-update-icon-cache -q -f /usr/share/icons/MoreWaita || true
 else
-  nota "já instalados"
+  nota "MoreWaita já instalado"
 fi
-if [ ! -d /usr/share/icons/WhiteSur-cursors ]; then
-  baixar WhiteSur-cursors "$WHITESUR_CURSORES" "$OBRA/cursores"
-  cp -r "$OBRA/cursores/dist" /usr/share/icons/WhiteSur-cursors
-else
-  nota "já instalados"
-fi
+# os três ícones da casa (Terminal, Busca, Dock)
+rm -rf /usr/share/icons/solOS /usr/share/icons/solOS-Escuro
+cp -r "$A/icons/solOS" "$A/icons/solOS-Escuro" /usr/share/icons/
+# Arquivos, Editor e Configurações do XFCE vestem os ícones oficiais do
+# GNOME, tirados dos pacotes do próprio Debian (só o SVG; o app não é
+# instalado): o resultado é um Adwaita coerente de ponta a ponta.
+(
+  cd "$OBRA" && apt-get download -q nautilus-data gnome-text-editor gnome-control-center-data >/dev/null 2>&1 &&
+  for d in ./*.deb; do dpkg-deb -x "$d" gnome; done
+) || nota "sem os ícones do GNOME (rede?): ficam os do Adwaita"
+for par in org.gnome.Nautilus:org.xfce.thunar org.gnome.TextEditor:org.xfce.mousepad \
+           org.gnome.Settings:org.xfce.settings.manager; do
+  de=${par%%:*}; para=${par##*:}
+  svg="$OBRA/gnome/usr/share/icons/hicolor/scalable/apps/$de.svg"
+  if [ -f "$svg" ]; then
+    for t in solOS solOS-Escuro; do install -m644 "$svg" "/usr/share/icons/$t/apps/scalable/$para.svg"; done
+  fi
+done
+gtk-update-icon-cache -q -f /usr/share/icons/solOS || true
+gtk-update-icon-cache -q -f /usr/share/icons/solOS-Escuro || true
 # cursor padrão do sistema (também na tela de entrada)
 mkdir -p /usr/share/icons/default
-printf '[Icon Theme]\nInherits=WhiteSur-cursors\n' > /usr/share/icons/default/index.theme
+printf '[Icon Theme]\nInherits=Adwaita\n' > /usr/share/icons/default/index.theme
 
 # ---------------------------------------------------------------------
 passo "Tema, molduras, marca e papéis de parede da $NOME"
@@ -107,7 +117,6 @@ install -Dm644 "$A/themes/LICENSE-adw-gtk3" /usr/share/doc/solos/LICENSE-adw-gtk
 install -Dm644 "$A/brand/solos.svg" /usr/share/icons/hicolor/scalable/apps/solos.svg
 install -Dm644 "$A/brand/solos-symbolic.svg" /usr/share/icons/hicolor/symbolic/apps/solos-symbolic.svg
 install -Dm644 "$A/brand/solos-marca.svg" /usr/share/solos/solos-marca.svg
-install -Dm644 "$A/brand/grbrands-icon-white.svg" /usr/share/solos/grbrands-icon-white.svg
 install -Dm644 "$A/brand/solos-512.png" /usr/share/pixmaps/solos.png
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
 install -d /usr/share/backgrounds/solos
@@ -116,7 +125,9 @@ install -m644 "$A/wallpapers/"*.jpg /usr/share/backgrounds/solos/
 # ---------------------------------------------------------------------
 passo "Vidro, sessão e aparência"
 install -Dm644 "$A/picom/picom.conf" /etc/xdg/picom/solos.conf
-install -m755 "$A/bin/solos-aparencia" "$A/bin/solos-sessao" /usr/local/bin/
+install -m755 "$A/bin/"solos-* /usr/local/bin/
+install -d /usr/share/solos/rofi
+install -m644 "$A/rofi/"*.rasi /usr/share/solos/rofi/
 install -m644 "$A/xdg/autostart/"*.desktop /etc/xdg/autostart/
 install -m644 "$A/applications/"*.desktop /usr/share/applications/
 install -Dm644 "$A/system/fonts-solos.conf" /etc/fonts/conf.d/60-solos.conf
@@ -147,6 +158,38 @@ if [ "$USUARIOS" -eq 1 ]; then
       nota "$u: pronto"
     fi
   done < /etc/passwd
+fi
+
+# ---------------------------------------------------------------------
+passo "Escritor, o caderno de notas da casa"
+# O .deb do último lançamento (github.com/cesteduardo/escritor). Sem rede
+# ou sem lançamento publicado, o Escritor entra como app web: abre o site
+# numa janela própria do Firefox, com as notas guardadas no navegador.
+ESCRITOR_DEB=""
+if ! dpkg -s escritor >/dev/null 2>&1; then
+  url=$(curl -fsSL https://api.github.com/repos/cesteduardo/escritor/releases/latest 2>/dev/null |
+        grep -oE '"browser_download_url": *"[^"]+_amd64\.deb"' | head -1 | cut -d'"' -f4) || true
+  if [ -n "${url:-}" ] && curl -fsSL "$url" -o "$OBRA/escritor.deb"; then
+    apt-get install -y "$OBRA/escritor.deb" && ESCRITOR_DEB=1
+  fi
+else
+  ESCRITOR_DEB=1; nota "já instalado"
+fi
+if [ -z "$ESCRITOR_DEB" ]; then
+  nota "sem .deb publicado: Escritor como app web"
+  install -Dm644 "$A/brand/escritor.svg" /usr/share/icons/hicolor/scalable/apps/escritor.svg
+  cat > /usr/share/applications/escritor.desktop <<'DESK'
+[Desktop Entry]
+Type=Application
+Name=Escritor
+Comment=Caderno de escrita em Markdown
+Exec=firefox-esr --new-window https://cesteduardo.github.io/escritor/
+Icon=escritor
+Categories=Office;TextEditor;
+Keywords=markdown;escrever;notas;texto;writer;
+StartupWMClass=escritor
+DESK
+  gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
 fi
 
 # ---------------------------------------------------------------------

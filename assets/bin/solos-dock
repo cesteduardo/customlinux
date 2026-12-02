@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# solos-dock: como a dock se comporta.
+#   solos-dock inteligente   some só quando uma janela encosta nela (padrão)
+#   solos-dock ocultar       some sempre; volta ao levar o ponteiro até embaixo
+#   solos-dock alternar      troca entre os dois e avisa qual ficou
+set -u
+atual=$(xfconf-query -c xfce4-panel -p /panels/panel-2/autohide-behavior 2>/dev/null || echo 1)
+case "${1:-alternar}" in
+  inteligente) novo=1 ;;
+  ocultar) novo=2 ;;
+  alternar) [ "$atual" = 2 ] && novo=1 || novo=2 ;;
+  *) echo "uso: solos-dock inteligente|ocultar|alternar" >&2; exit 2 ;;
+esac
+xfconf-query -c xfce4-panel -p /panels/panel-2/autohide-behavior --create -t uint -s "$novo"
+if command -v notify-send >/dev/null; then
+  if [ "$novo" = 2 ]; then
+    notify-send -i solos-dock "Dock oculta" "Ela aparece quando o ponteiro chega à borda de baixo."
+  else
+    notify-send -i solos-dock "Dock visível" "Ela só se recolhe quando uma janela encosta nela."
+  fi
+fi

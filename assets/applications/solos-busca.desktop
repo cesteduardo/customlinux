@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Buscar
+Name[en]=Search
+Comment=Apps, arquivos e a web (Super + Espaço)
+Exec=solos-busca
+Icon=solos-busca
+Categories=Utility;
+Keywords=buscar;procurar;pesquisar;search;spotlight;
+StartupNotify=false

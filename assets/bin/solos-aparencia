@@ -25,10 +25,10 @@ echo "$modo" > "$ESTADO"
 xq() { xfconf-query -c "$1" -p "$2" --create -t "$3" -s "$4" 2>/dev/null; }
 
 if [ "$modo" = escuro ]; then
-  GTK=solOS-Escuro; ICONES=WhiteSur-orange-dark; PREF=prefer-dark
+  GTK=solOS-Escuro; ICONES=solOS-Escuro; PREF=prefer-dark
   PAPEL=$PAPEL_DIR/sol-escuro.jpg
 else
-  GTK=solOS; ICONES=WhiteSur-orange; PREF=default
+  GTK=solOS; ICONES=solOS; PREF=default
   PAPEL=$PAPEL_DIR/sol-claro.jpg
 fi
 
@@ -77,8 +77,10 @@ else
 EOF
 fi
 
-# vidro dos painéis: vem do tema GTK (sol.css), troca junto com ele
-xfconf-query -c xfce4-panel -p /panels/dark-mode --create -t bool -s "$([ "$modo" = escuro ] && echo true || echo false)" 2>/dev/null
+# vidro dos painéis: vem do tema GTK (sol.css), troca junto com ele. O
+# "dark-mode" do painel fica sempre desligado: ele forçaria a variante
+# escura do tema claro, e a solOS já tem um tema escuro próprio.
+xfconf-query -c xfce4-panel -p /panels/dark-mode --create -t bool -s false 2>/dev/null
 
 # papel de parede em todos os monitores conectados
 if command -v xrandr >/dev/null && [ -n "${DISPLAY:-}" ]; then
