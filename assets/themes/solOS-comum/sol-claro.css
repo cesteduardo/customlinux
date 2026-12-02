@@ -50,8 +50,8 @@
 /* vidro líquido: a mesma receita de grbrands.com.br/frames (--glass e
    --glass-sh). Película em gradiente, aro de meio tom, fio de luz no topo
    e uma sombra interna embaixo; o desfoque de trás é do picom. */
-@define-color vidro_topo rgba(255, 255, 255, 0.70);
-@define-color vidro_base rgba(255, 255, 255, 0.50);
+@define-color vidro_topo rgba(255, 255, 255, 0.46);
+@define-color vidro_base rgba(255, 255, 255, 0.34);
 @define-color vidro_aro rgba(255, 255, 255, 0.75);
 @define-color vidro_luz rgba(255, 255, 255, 0.95);
 @define-color vidro_fundo rgba(0, 0, 0, 0.035);

@@ -12,6 +12,8 @@
 #      --sem-usuarios    não aplica a configuração nos usuários que já
 #                        existem (só nos novos, via /etc/skel)
 #      --chroot          modo de teste: pula serviços e o GRUB
+#      --sem-pacotes     não mexe no apt (a ISO já traz os pacotes)
+#      --iso             dentro da construção da ISO: serviços sim, GRUB não
 #
 #  O script pode rodar de novo sem estragar nada: cada passo confere o
 #  que já foi feito.
@@ -21,12 +23,14 @@ set -euo pipefail
 NOME="solOS"                      # o nome do sistema, num lugar só
 AQUI=$(cd "$(dirname "$0")" && pwd)
 A="$AQUI/assets"
-FIRMWARE=1; USUARIOS=1; CHROOT=0
+FIRMWARE=1; USUARIOS=1; CHROOT=0; PACOTES_APT=1; ISO=0
 for arg in "$@"; do
   case "$arg" in
     --sem-firmware) FIRMWARE=0 ;;
     --sem-usuarios) USUARIOS=0 ;;
     --chroot) CHROOT=1 ;;
+    --sem-pacotes) PACOTES_APT=0 ;;
+    --iso) ISO=1; PACOTES_APT=0; USUARIOS=0 ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "opção desconhecida: $arg" >&2; exit 2 ;;
   esac
@@ -34,7 +38,8 @@ done
 
 # Versões exatas dos temas de terceiros (reprodutível: o mesmo commit
 # que foi testado e fotografado).
-MOREWAITA=4cc08e84c77a3ebc5c20026282df93f67b5b44df
+CUTEFISH_ICONES=79e9253
+COLLOID=ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a
 
 passo() { printf '\n\033[1;38;2;228;50;42m●\033[0m \033[1m%s\033[0m\n' "$*"; }
 nota()  { printf '  %s\n' "$*"; }
@@ -51,6 +56,7 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 
 # ---------------------------------------------------------------------
+if [ "$PACOTES_APT" -eq 1 ]; then
 passo "Repositórios do Debian (main, contrib, non-free-firmware)"
 if [ -f /etc/apt/sources.list.d/debian.sources ]; then
   sed -i -E 's/^(Components:).*/\1 main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
@@ -68,44 +74,70 @@ if [ "$FIRMWARE" -eq 1 ]; then
 fi
 [ "$CHROOT" -eq 0 ] && PACOTES+=(plymouth plymouth-themes)
 apt-get install -y --no-install-recommends "${PACOTES[@]}"
+fi
 
 # ---------------------------------------------------------------------
-passo "Ícones: Adwaita e MoreWaita (GPL-3.0), com três peças da solOS"
+passo "Ícones: Cutefish (o tema da CutefishOS) sobre o Colloid, ambos GPL-3.0"
 OBRA=$(mktemp -d)
 trap 'rm -rf "$OBRA"' EXIT
-if [ ! -f /usr/share/icons/MoreWaita/index.theme ]; then
-  git -c advice.detachedHead=false clone --quiet --filter=blob:none \
-    https://github.com/somepaulo/MoreWaita "$OBRA/morewaita"
-  git -C "$OBRA/morewaita" checkout --quiet "$MOREWAITA"
-  install -d /usr/share/icons/MoreWaita
-  cp -r "$OBRA/morewaita/"{index.theme,scalable,symbolic,16x16,LICENSE} /usr/share/icons/MoreWaita/
-  gtk-update-icon-cache -q -f /usr/share/icons/MoreWaita || true
-else
-  nota "MoreWaita já instalado"
-fi
-# os três ícones da casa (Terminal, Busca, Dock)
-rm -rf /usr/share/icons/solOS /usr/share/icons/solOS-Escuro
-cp -r "$A/icons/solOS" "$A/icons/solOS-Escuro" /usr/share/icons/
-# Arquivos, Editor e Configurações do XFCE vestem os ícones oficiais do
-# GNOME, tirados dos pacotes do próprio Debian (só o SVG; o app não é
-# instalado): o resultado é um Adwaita coerente de ponta a ponta.
-(
-  cd "$OBRA" && apt-get download -q nautilus-data gnome-text-editor gnome-control-center-data >/dev/null 2>&1 &&
-  for d in ./*.deb; do dpkg-deb -x "$d" gnome; done
-) || nota "sem os ícones do GNOME (rede?): ficam os do Adwaita"
-for par in org.gnome.Nautilus:org.xfce.thunar org.gnome.TextEditor:org.xfce.mousepad \
-           org.gnome.Settings:org.xfce.settings.manager; do
-  de=${par%%:*}; para=${par##*:}
-  svg="$OBRA/gnome/usr/share/icons/hicolor/scalable/apps/$de.svg"
-  if [ -f "$svg" ]; then
-    for t in solOS solOS-Escuro; do install -m644 "$svg" "/usr/share/icons/$t/apps/scalable/$para.svg"; done
+baixar() {  # baixar <repo> <commit> <destino>
+  # Na construção da ISO, as fontes já vêm em $SOLOS_FONTES (sem rede no meio)
+  local local_="${SOLOS_FONTES:-}/${1#*/}"
+  if [ -n "${SOLOS_FONTES:-}" ] && [ -d "$local_" ]; then
+    cp -a "$local_" "$3"
+  else
+    git -c advice.detachedHead=false clone --quiet --filter=blob:none "https://github.com/$1" "$3"
+    git -C "$3" checkout --quiet "$2"
   fi
+}
+# Colloid: a base de onde o Cutefish nasceu; cobre tudo o que ele não cobre
+if [ ! -f /usr/share/icons/Colloid-Light/index.theme ]; then
+  baixar vinceliuice/Colloid-icon-theme "$COLLOID" "$OBRA/colloid"
+  (cd "$OBRA/colloid" && ./install.sh -d /usr/share/icons)
+else
+  nota "Colloid já instalado"
+fi
+# Cutefish: o mesmo azulejo arredondado em todos os apps. Instalado como o
+# CMake dele faria: o conteúdo de src/ e de links/ na mesma pasta.
+if [ ! -f /usr/share/icons/Cutefish/index.theme ]; then
+  baixar cutefishos/icons "$CUTEFISH_ICONES" "$OBRA/cutefish"
+  install -d /usr/share/icons/Cutefish
+  cp -a "$OBRA/cutefish/src/." /usr/share/icons/Cutefish/
+  cp -a "$OBRA/cutefish/links/." /usr/share/icons/Cutefish/
+  # herda do Colloid (o original herda do Breeze, que a solOS não instala)
+  sed -i 's/^Inherits=.*/Inherits=Colloid-Light,Adwaita,hicolor/' /usr/share/icons/Cutefish/index.theme
+  gtk-update-icon-cache -q -f /usr/share/icons/Cutefish || true
+else
+  nota "Cutefish já instalado"
+fi
+# solOS: um tema que só aponta nomes. Os apps do XFCE (e o Escritor) vestem
+# o ícone Cutefish equivalente; nenhum desenho de outra família se mistura.
+for t in solOS solOS-Escuro; do
+  rm -rf "/usr/share/icons/$t"
+  install -d "/usr/share/icons/$t/apps/scalable"
+  install -m644 "$A/icons/$t/index.theme" "/usr/share/icons/$t/index.theme"
+  for par in org.xfce.thunar:Cutefish/file-manager thunar:Cutefish/file-manager \
+             org.xfce.terminal:Cutefish/terminal xfce4-terminal:Cutefish/terminal \
+             org.xfce.mousepad:Colloid-Light/org.xfce.mousepad \
+             org.xfce.settings.manager:Cutefish/preferences-system \
+             xfce-settings-manager:Cutefish/preferences-system \
+             org.gnome.Software:Cutefish/system-software-install \
+             escritor:Cutefish/text-editor \
+             solos-busca:Cutefish/preferences-system-search \
+             solos-dock:Colloid-Light/xfce4-panel; do
+    para=${par%%:*}; de=${par#*:}
+    svg="/usr/share/icons/${de%%/*}/apps/scalable/${de#*/}.svg"
+    [ -e "$svg" ] && ln -sf "$svg" "/usr/share/icons/$t/apps/scalable/$para.svg"
+  done
+  # símbolos de menu: os do Cutefish/Colloid saem como um quadrado cheio no
+  # Thunar; os do Adwaita são desenhados para o GTK recolorir
+  install -d "/usr/share/icons/$t/actions/symbolic"
+  for n in open-menu-symbolic view-more-symbolic view-more-horizontal-symbolic; do
+    [ -e "/usr/share/icons/Adwaita/symbolic/actions/$n.svg" ] &&
+      ln -sf "/usr/share/icons/Adwaita/symbolic/actions/$n.svg" "/usr/share/icons/$t/actions/symbolic/$n.svg"
+  done
+  gtk-update-icon-cache -q -f "/usr/share/icons/$t" || true
 done
-gtk-update-icon-cache -q -f /usr/share/icons/solOS || true
-gtk-update-icon-cache -q -f /usr/share/icons/solOS-Escuro || true
-# cursor padrão do sistema (também na tela de entrada)
-mkdir -p /usr/share/icons/default
-printf '[Icon Theme]\nInherits=Adwaita\n' > /usr/share/icons/default/index.theme
 
 # ---------------------------------------------------------------------
 passo "Tema, molduras, marca e papéis de parede da $NOME"
@@ -195,10 +227,12 @@ fi
 # ---------------------------------------------------------------------
 passo "Flatpak com o Flathub"
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
-# o agente do GPG às vezes não sobe na primeira chamada: tenta de novo
+# o agente do GPG às vezes não sobe na primeira chamada: tenta de novo. Sem
+# rede (construção da ISO), o serviço solos-flathub faz isso no primeiro boot.
 flatpak remote-add --system --if-not-exists flathub "$FLATHUB" ||
-  { sleep 3; flatpak remote-add --system --if-not-exists flathub "$FLATHUB"; }
-install -m644 "$A/system/systemd/solos-flatpak-update."* /etc/systemd/system/
+  { sleep 3; flatpak remote-add --system --if-not-exists flathub "$FLATHUB"; } ||
+  nota "sem rede agora: o Flathub entra no primeiro boot"
+install -m644 "$A/system/systemd/solos-flatpak-update."* "$A/system/systemd/solos-flathub.service" /etc/systemd/system/
 
 # ---------------------------------------------------------------------
 passo "Desempenho: zram, memória, registros"
@@ -215,15 +249,17 @@ install -Dm644 "$A/system/lightdm/50-solos.conf" /etc/lightdm/lightdm.conf.d/50-
 # ---------------------------------------------------------------------
 if [ "$CHROOT" -eq 0 ]; then
   passo "Serviços"
-  # A rede passa para o NetworkManager (o ícone da barra). O instalador
-  # do Debian deixa a placa cabeada em /etc/network/interfaces, onde o
-  # NetworkManager não mexe: comentamos tudo que não é o loopback.
-  if [ -f /etc/network/interfaces ] && grep -qE '^(auto|allow-hotplug|iface) +[^l]' /etc/network/interfaces; then
-    cp /etc/network/interfaces /etc/network/interfaces.antes-da-solos
-    sed -i -E '/^(auto|allow-hotplug|iface)\s+lo\b/!s/^(auto|allow-hotplug|iface|\s+(address|netmask|gateway|dns-))/# &/' /etc/network/interfaces
+  if [ "$ISO" -eq 0 ]; then
+    # A rede passa para o NetworkManager (o ícone da barra). O instalador
+    # do Debian deixa a placa cabeada em /etc/network/interfaces, onde o
+    # NetworkManager não mexe: comentamos tudo que não é o loopback.
+    if [ -f /etc/network/interfaces ] && grep -qE '^(auto|allow-hotplug|iface) +[^l]' /etc/network/interfaces; then
+      cp /etc/network/interfaces /etc/network/interfaces.antes-da-solos
+      sed -i -E '/^(auto|allow-hotplug|iface)\s+lo\b/!s/^(auto|allow-hotplug|iface|\s+(address|netmask|gateway|dns-))/# &/' /etc/network/interfaces
+    fi
   fi
   systemctl enable lightdm NetworkManager zramswap earlyoom power-profiles-daemon \
-    solos-flatpak-update.timer >/dev/null
+    solos-flatpak-update.timer solos-flathub.service >/dev/null
   systemctl set-default graphical.target >/dev/null
   # pequenos ganhos de boot: nada espera a rede ficar pronta
   systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
@@ -231,14 +267,18 @@ if [ "$CHROOT" -eq 0 ]; then
   passo "Boot silencioso com o sol"
   install -d /usr/share/plymouth/themes/solos
   install -m644 "$A/plymouth/solos/"* /usr/share/plymouth/themes/solos/
-  plymouth-set-default-theme solos
-  if [ -f /etc/default/grub ]; then
-    sed -i -E 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=2/' /etc/default/grub
-    sed -i -E 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3"/' /etc/default/grub
-    grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub && sed -i -E "s/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"$NOME\"/" /etc/default/grub
-    update-grub
+  if command -v plymouth-set-default-theme >/dev/null; then
+    plymouth-set-default-theme solos
   fi
-  update-initramfs -u
+  if [ "$ISO" -eq 0 ]; then
+    if [ -f /etc/default/grub ]; then
+      sed -i -E 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=2/' /etc/default/grub
+      sed -i -E 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3"/' /etc/default/grub
+      grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub && sed -i -E "s/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"$NOME\"/" /etc/default/grub
+      update-grub
+    fi
+    update-initramfs -u
+  fi
 fi
 
 printf '%s %s\n' "$NOME" "$(git -C "$AQUI" rev-parse --short HEAD 2>/dev/null || echo dev)" > /etc/solos-release

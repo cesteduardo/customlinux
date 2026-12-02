@@ -18,8 +18,14 @@ instalado, sem ambiente gráfico, e o transforma na solOS.
 - **Tema:** a camada de cor e detalhe da solOS sobre o adw-gtk3. A tinta e
   o papel vêm do Escritor, e o vermelho e os cinzas, do `gr-ui.css`. Há
   claro e escuro, e cada papel tem um valor próprio, sem inversão de cores.
-- **Ícones:** Adwaita e MoreWaita. Arquivos, Editor e Configurações usam
-  os ícones oficiais do GNOME. Terminal, Busca e Dock têm ícones da casa.
+- **Ícones:** os da CutefishOS (tema Cutefish), sobre o Colloid, de onde
+  eles nasceram. Todos os apps usam o mesmo azulejo arredondado, e os
+  ícones da interface têm traço fino.
+- **Topo:** no desenho da barra da CutefishOS, com 28 px, quase só o papel
+  de parede desfocado; a marca à esquerda, o estado e a hora à direita.
+- **Abertura do boot:** a mesma abertura de vidro do grbrands.com.br. O
+  azulejo de vidro com a marca se dissolve e deixa o lema "Innovate
+  Always.". Os quadros foram tirados da animação do próprio site.
 - **Flatpak nativo:** Flathub já configurado, Central de Programas e
   atualização diária automática.
 - **Escritor** como caderno de notas.
@@ -39,7 +45,24 @@ A dock se recolhe quando uma janela encosta nela. Em **Ocultar a dock**,
 na gaveta, ela passa a sumir sempre e volta quando o ponteiro chega à
 borda de baixo.
 
-## Instalar
+## Instalar numa máquina virtual (ISO)
+
+A ISO inicia direto na solOS e traz o ícone **Instalar a solOS**, que usa
+o Calamares, o instalador gráfico, para gravar o sistema no disco.
+
+- **Baixar:** na aba *Actions* do repositório, rode **ISO da solOS**. A ISO
+  fica nos artefatos da execução. Com uma tag `v*`, ela vai também para os
+  lançamentos.
+- **Construir você mesmo**, num Debian 13 com o `live-build`:
+
+```bash
+sudo iso/construir.sh
+```
+
+Na VM, reserve 2 núcleos, 4 GB de RAM e 25 GB de disco. Ative o EFI se
+quiser testar o boot moderno; o BIOS também funciona.
+
+## Instalar sobre um Debian já instalado
 
 1. Instale o **Debian 13** pela imagem *netinst*. Na tela de software,
    desmarque todos os ambientes de área de trabalho e deixe só
@@ -82,6 +105,7 @@ Pensada para um i3 de 12ª geração com 8 GB. Ela também roda em bem menos.
 
 ```
 install.sh                  o instalador
+iso/construir.sh            a ISO (live-build + Calamares)
 packages/desktop.list       cada pacote, escolhido
 assets/themes/              tema GTK (solOS, solOS-Escuro) e molduras xfwm4
 assets/icons/               os ícones da casa
@@ -98,10 +122,9 @@ gerados por código (`tools/`) e podem ser refeitos com um comando.
 ## Créditos e licenças
 
 - adw-gtk3: LGPL-2.1, compilado com os raios da solOS (`tools/gtk.sh`).
-- MoreWaita (GPL-3.0) e Adwaita (LGPL/CC-BY-SA), baixados na instalação.
-- Glifos do Lucide (ISC) nos ícones da casa.
-- Ícones de Arquivos, Editor e Configurações: os do GNOME, extraídos dos
-  pacotes do próprio Debian.
+- Ícones Cutefish (cutefishos/icons) e Colloid (vinceliuice), ambos
+  GPL-3.0, baixados na instalação.
+- Abertura do boot: quadros da animação de grbrands.com.br.
 
 ## Onde ainda falta prova
 

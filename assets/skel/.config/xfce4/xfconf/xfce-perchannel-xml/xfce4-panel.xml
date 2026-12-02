@@ -14,8 +14,8 @@
       <property name="position" type="string" value="p=6;x=0;y=0"/>
       <property name="position-locked" type="bool" value="true"/>
       <property name="length" type="double" value="100"/>
-      <property name="size" type="uint" value="30"/>
-      <property name="icon-size" type="uint" value="18"/>
+      <property name="size" type="uint" value="28"/>
+      <property name="icon-size" type="uint" value="16"/>
       <property name="mode" type="uint" value="0"/>
       <property name="nrows" type="uint" value="1"/>
       <property name="autohide-behavior" type="uint" value="0"/>
@@ -26,12 +26,11 @@
       <property name="plugin-ids" type="array">
         <value type="int" value="1"/>
         <value type="int" value="2"/>
-        <value type="int" value="3"/>
-        <value type="int" value="4"/>
         <value type="int" value="5"/>
         <value type="int" value="6"/>
         <value type="int" value="7"/>
         <value type="int" value="8"/>
+        <value type="int" value="3"/>
       </property>
     </property>
 
@@ -103,7 +102,7 @@
       <property name="confirm-session-command" type="bool" value="true"/>
     </property>
 
-    <!-- espaço elástico: empurra o relógio para o centro -->
+    <!-- espaço elástico: empurra o estado e a hora para a direita (CutefishOS) -->
     <property name="plugin-2" type="string" value="separator">
       <property name="expand" type="bool" value="true"/>
       <property name="style" type="uint" value="0"/>
@@ -112,8 +111,8 @@
     <property name="plugin-3" type="string" value="clock">
       <property name="mode" type="uint" value="2"/>
       <property name="digital-layout" type="uint" value="3"/>
-      <property name="digital-time-format" type="string" value="%a %-d de %b   %H:%M"/>
-      <property name="digital-time-font" type="string" value="Inter Semi-Bold 10"/>
+      <property name="digital-time-format" type="string" value="%a %-d %b  %H:%M"/>
+      <property name="digital-time-font" type="string" value="Inter Medium 9.5"/>
       <property name="tooltip-format" type="string" value="%A, %-d de %B de %Y"/>
     </property>
 
