@@ -3,6 +3,7 @@ import { aplicarTextos, guardarLingua, linguaSalva } from './textos.js';
 import { criarFluxo } from './fluxo.js';
 import { ligar, temWebGL2 } from './abertura.js';
 import { montarEntrada } from './entrada.js';
+import { montarDesktop } from './desktop.js';
 
 export const vitrine = { lingua: linguaSalva() };
 
@@ -34,3 +35,8 @@ document.getElementById('ligar').addEventListener('click', async () => {
 });
 
 montarEntrada(document.getElementById('tela-entrada'), fluxo, vitrine);
+montarDesktop(document.getElementById('tela-desktop'), {
+  fluxo, vitrine,
+  abrirApp: (id) => vitrine.abrirApp?.(id),
+  abrirGaveta: () => vitrine.abrirGaveta?.(),
+});

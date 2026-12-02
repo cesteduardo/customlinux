@@ -132,6 +132,60 @@ caso('o botão de entrar também entra', async (nav) => {
   await page.context().close();
 });
 
+
+async function noDesktop(nav, opcoes = {}) {
+  const page = await naEntrada(nav, opcoes);
+  await page.click('#entrada-ir');
+  await page.waitForSelector('#tela-desktop[data-ativa]', { state: 'attached' });
+  return page;
+}
+
+caso('desktop: sol à esquerda, hora à direita, fundo com o sol, dock na ordem', async (nav) => {
+  const page = await noDesktop(nav);
+  const sol = await page.locator('#barra-sol').boundingBox();
+  const hora = await page.locator('#barra-hora').boundingBox();
+  confere(sol && sol.x < 40, `sol em x=${sol?.x}`);
+  confere(hora && hora.x > 1000, `hora em x=${hora?.x}`);
+  confere(/^\d{1,2}:\d{2}$/.test((await page.textContent('#barra-hora')).trim()), 'hora fora do formato');
+  confere(await page.$eval('#tela-desktop', (el) => el.classList.contains('papel')), 'fundo sem o papel com o sol');
+  const dock = await page.$$eval('#dock [data-app]', (els) => els.map((e) => e.dataset.app));
+  confere(dock.join() === 'arquivos,navegador,terminal,escritor,programas,configuracoes', `dock: ${dock}`);
+  confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  await page.context().close();
+});
+
+caso('menu de estado alterna para o escuro, que fica depois de recarregar', async (nav) => {
+  const page = await noDesktop(nav);
+  await page.click('#barra-estado');
+  await page.waitForSelector('#menu-estado[data-aberto]', { state: 'visible' });
+  await page.click('#menu-estado [data-tema=escuro]');
+  const fundo = await page.$eval('#tela', (el) => getComputedStyle(el).backgroundColor);
+  confere(fundo === 'rgb(0, 0, 0)', `fundo = ${fundo}`);
+  await page.reload();
+  confere(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'não ficou escuro');
+  await page.context().close();
+});
+
+caso('aviso de boas-vindas aparece ao entrar e some sozinho', async (nav) => {
+  const page = await noDesktop(nav);
+  await page.waitForSelector('#aviso-ola[data-aberto]', { state: 'visible' });
+  confere(/Boas-vindas/.test(await page.textContent('#aviso-ola')), 'texto do aviso');
+  await page.waitForSelector('#aviso-ola:not([data-aberto])', { state: 'attached', timeout: 8000 });
+  await page.context().close();
+});
+
+caso('sair volta à entrada e desligar volta à tela apagada', async (nav) => {
+  const page = await noDesktop(nav);
+  await page.click('#barra-estado');
+  await page.click('#menu-estado [data-acao=sair]');
+  await page.waitForSelector('#tela-entrada[data-ativa]', { state: 'attached' });
+  await page.click('#entrada-ir');
+  await page.click('#barra-estado');
+  await page.click('#menu-estado [data-acao=desligar]');
+  await page.waitForSelector('#tela-desligada[data-ativa]', { state: 'attached' });
+  await page.context().close();
+});
+
 // ------------------------------------------------------------------ roda
 const navegador = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
 let falhou = false;

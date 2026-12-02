@@ -87,7 +87,7 @@ html.is-intro .glass-intro, .glass-intro.is-saindo, .glass-intro.is-pulando { di
 .papel { background: var(--fundo); }
 .papel::before {
   content: ''; position: absolute; width: 128px; height: 128px; border-radius: 50%;
-  left: calc(82% - 64px); top: calc(26% - 64px); background: var(--vermelho);
+  left: calc(17% - 64px); top: calc(34% - 64px); background: var(--vermelho);
 }
 
 /* ---------------------------------------------------------------- entrada */
@@ -118,3 +118,81 @@ html.is-intro .glass-intro, .glass-intro.is-saindo, .glass-intro.is-pulando { di
 .credito img { display: block; }
 [data-theme=dark] .credito img { filter: invert(1); }
 .credito .ponto { color: var(--vermelho); margin-left: -6px; }
+
+/* ---------------------------------------------------------------- vidro
+   o do GR Vagas: só na barra, na dock, nos menus da barra e na busca */
+.vidro, #barra, #dock {
+  background: var(--vidro);
+  -webkit-backdrop-filter: var(--vidro-desfoque); backdrop-filter: var(--vidro-desfoque);
+  box-shadow: inset 0 0 0 1px var(--vidro-aro), var(--sombra-baixa);
+}
+
+/* ícones simbólicos do Adwaita, pintados com a cor do texto */
+.sim { display: inline-block; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.sim-wifi { --m: url(icones/sim/network-wireless-signal-excellent-symbolic.svg); }
+.sim-som { --m: url(icones/sim/audio-volume-high-symbolic.svg); }
+.sim-bateria { --m: url(icones/sim/battery-level-80-symbolic.svg); }
+.sim-sair { --m: url(icones/sim/system-log-out-symbolic.svg); }
+.sim-desligar { --m: url(icones/sim/system-shutdown-symbolic.svg); }
+.sim-fechar { --m: url(icones/sim/window-close-symbolic.svg); }
+.sim-busca { --m: url(icones/sim/system-search-symbolic.svg); }
+.sim-pasta { --m: url(icones/sim/folder-symbolic.svg); }
+
+/* ---------------------------------------------------------------- barra */
+#barra {
+  position: absolute; z-index: 50; top: 0; left: 0; right: 0; height: 32px; padding: 0 6px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 0; box-shadow: inset 0 -1px 0 var(--vidro-aro);
+  font-size: 13px; font-weight: 600;
+}
+.barra-botao {
+  height: 24px; padding: 0 10px; border: 0; border-radius: var(--raio-pilula); background: none; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+.barra-botao:hover, .barra-botao[aria-expanded=true] { background: color-mix(in srgb, var(--tinta) 8%, transparent); }
+.sol { width: 12px; height: 12px; border-radius: 50%; background: var(--vermelho); }
+#barra-hora { margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- dock */
+#dock {
+  position: absolute; z-index: 40; left: 50%; bottom: 12px; transform: translateX(-50%);
+  display: flex; gap: 6px; padding: 8px; border-radius: 26px;
+}
+.dock-app { position: relative; border: 0; background: none; padding: 2px; border-radius: 14px; cursor: pointer; transition: transform 200ms var(--curva); }
+.dock-app:hover { transform: translateY(-3px); }
+.dock-app:active { transform: scale(.94); }
+.dock-app img { display: block; width: 48px; height: 48px; }
+.dock-ponto { position: absolute; left: 50%; bottom: -5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--tinta); opacity: 0; transition: opacity 200ms var(--curva); }
+.dock-app[data-aberto] .dock-ponto { opacity: .7; }
+
+/* ---------------------------------------------------------------- menu de estado */
+#menu-estado {
+  position: absolute; z-index: 60; top: 38px; right: 8px; width: 340px; padding: 14px;
+  display: grid; gap: 12px; border-radius: var(--raio-janela);
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: top right;
+  transition: opacity var(--fechar) var(--curva), transform var(--fechar) var(--curva), visibility 0s var(--fechar);
+}
+#menu-estado[data-aberto] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--abrir) var(--curva), transform var(--abrir) var(--curva); }
+.menu-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 500; }
+.alternador { display: flex; padding: 3px; gap: 2px; border-radius: var(--raio-pilula); background: color-mix(in srgb, var(--tinta) 7%, transparent); }
+.alternador button { border: 0; background: none; cursor: pointer; padding: 5px 14px; border-radius: var(--raio-pilula); font-size: 13px; font-weight: 500; color: var(--tinta-2); }
+.alternador button[aria-pressed=true] { color: var(--tinta); background: var(--superficie); box-shadow: var(--sombra-baixa); }
+.volume input { flex: 1; accent-color: var(--vermelho); }
+.menu-blocos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bloco { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 0; border-radius: var(--raio-pilula); cursor: pointer; font-weight: 500; background: color-mix(in srgb, var(--tinta) 7%, transparent); }
+.bloco.ligado { background: var(--vermelho); color: #fff; }
+.menu-acoes { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--tinta) 8%, transparent); }
+.menu-acoes button { width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; background: color-mix(in srgb, var(--tinta) 7%, transparent); }
+.menu-acoes button:hover { background: color-mix(in srgb, var(--tinta) 12%, transparent); }
+
+/* ---------------------------------------------------------------- aviso */
+.aviso {
+  position: absolute; z-index: 55; top: 42px; right: 12px; width: 360px; padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start; border-radius: var(--raio-janela);
+  opacity: 0; transform: translateY(-12px); visibility: hidden;
+  transition: opacity var(--fechar) var(--curva), transform var(--fechar) var(--curva), visibility 0s var(--fechar);
+}
+.aviso[data-aberto] { opacity: 1; transform: none; visibility: visible; transition: opacity var(--abrir) var(--curva), transform 320ms var(--curva); }
+[data-theme=dark] .aviso img { filter: invert(1); }
+.aviso strong { display: block; font-size: 14px; }
+.aviso p { margin: 3px 0 0; color: var(--tinta-2); }

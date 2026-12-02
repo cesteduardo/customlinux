@@ -49,7 +49,38 @@
           <p class="credito"><span data-t="credito">Desenvolvido por</span> <img src="marca/gr-simbolo.svg" alt="" width="16" height="16"> GR Brands<span class="ponto">.</span></p>
         </div>
       </section>
-      <section id="tela-desktop" class="camada"></section>
+      <section id="tela-desktop" class="camada papel">
+        <header id="barra">
+          <button type="button" id="barra-sol" class="barra-botao" data-t-label="busca_dica" aria-label="Buscar apps"><span class="sol"></span></button>
+          <button type="button" id="barra-estado" class="barra-botao" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-estado">
+            <i class="sim sim-wifi"></i><i class="sim sim-som"></i><i class="sim sim-bateria"></i>
+            <span id="barra-hora">9:41</span>
+          </button>
+        </header>
+        <div id="janelas"></div>
+        <nav id="dock" aria-label="Dock"></nav>
+        <div id="menu-estado" class="vidro" role="dialog" aria-label="Estado">
+          <div class="menu-linha">
+            <span data-t="estado_aparencia">Aparência</span>
+            <div class="alternador" data-gota role="group">
+              <button type="button" data-tema="claro" aria-pressed="true" data-t="estado_claro">Claro</button>
+              <button type="button" data-tema="escuro" aria-pressed="false" data-t="estado_escuro">Escuro</button>
+            </div>
+          </div>
+          <label class="menu-linha volume"><i class="sim sim-som"></i><input type="range" min="0" max="100" value="70" data-t-label="estado_som" aria-label="Som"></label>
+          <div class="menu-blocos">
+            <button type="button" class="bloco ligado"><i class="sim sim-wifi"></i><span data-t="estado_wifi">Wi-Fi</span></button>
+          </div>
+          <div class="menu-acoes">
+            <button type="button" data-acao="sair" data-t-label="estado_sair" aria-label="Sair"><i class="sim sim-sair"></i></button>
+            <button type="button" data-acao="desligar" data-t-label="estado_desligar" aria-label="Desligar"><i class="sim sim-desligar"></i></button>
+          </div>
+        </div>
+        <div id="aviso-ola" class="aviso vidro" role="status">
+          <img src="marca/gr-simbolo.svg" alt="" width="28" height="28">
+          <div><strong data-t="aviso_ola_titulo">Boas-vindas à solOS</strong><p data-t="aviso_ola_texto">Esta é uma vitrine. Mexa à vontade.</p></div>
+        </div>
+      </section>
     </div>
   </div>
   <script src="vendor/gr-gota.js" defer></script>
