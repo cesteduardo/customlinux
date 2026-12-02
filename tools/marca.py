@@ -9,6 +9,8 @@ Gera:
   assets/brand/solos.svg           ícone do sistema (azulejo grafite)
   assets/brand/solos-symbolic.svg  uma cor, para a barra (o tema recolore)
   assets/brand/solos-marca.svg     disco e linha soltos, brancos (boot, entrada)
+  assets/brand/grbrands-symbolic.svg  a marca da GR Brands, uma cor, para o canto
+                                      da barra (o "maçã" da solOS)
 """
 import os
 
@@ -53,7 +55,24 @@ marca = f'''<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" vie
 </svg>
 '''
 
-for nome, txt in [("solos.svg", icone), ("solos-symbolic.svg", simbolico), ("solos-marca.svg", marca)]:
+# a marca da GR Brands (geometria do arquivo original da marca): dois
+# meios-discos, o de cima deslocado, cortados por um vão e girados -22 graus
+grbrands = '''<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="22.5 22 84 84">
+  <g transform="translate(25.30,24.00)"><g transform="scale(1.00125) translate(-16.0,-8.2)">
+    <defs>
+      <clipPath id="ft"><rect x="-60" y="-60" width="220" height="107"/></clipPath>
+      <clipPath id="fb"><rect x="-60" y="53" width="220" height="160"/></clipPath>
+    </defs>
+    <g fill="#1c1c1e" transform="rotate(-22 50 50)">
+      <g clip-path="url(#ft)"><circle cx="50" cy="50" r="38" transform="translate(10,0)"/></g>
+      <g clip-path="url(#fb)"><circle cx="50" cy="50" r="38"/></g>
+    </g>
+  </g></g>
+</svg>
+'''
+
+for nome, txt in [("solos.svg", icone), ("solos-symbolic.svg", simbolico), ("solos-marca.svg", marca),
+                  ("grbrands-symbolic.svg", grbrands)]:
     with open(os.path.join(AQUI, nome), "w") as f:
         f.write(txt)
 print("ok")

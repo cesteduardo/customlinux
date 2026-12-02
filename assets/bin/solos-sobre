@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Sobre a solOS: o "sobre este computador" e a ajuda, numa janela só.
+
+Duas abas. "Sobre": o sol nascente, o nome, a versão e o que há dentro da
+máquina. "Ajuda": os gestos do sistema e o caminho para o guia.
+Tudo é lido na hora, de /proc e /etc; nada é instalado nem guardado.
+
+Uso: solos-sobre [ajuda]
+"""
+import os
+import platform
+import shutil
+import subprocess
+import sys
+
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GdkPixbuf  # noqa: E402
+
+GUIA = "https://github.com/cesteduardo/customlinux#readme"
+
+
+def ler(caminho, padrao=""):
+    try:
+        with open(caminho, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return padrao
+
+
+def versao_solos():
+    v = ler("/etc/solos-release").strip()
+    return v or "solOS"
+
+
+def base_debian():
+    rel = {}
+    for linha in ler("/etc/os-release").splitlines():
+        if "=" in linha:
+            k, v = linha.split("=", 1)
+            rel[k] = v.strip('"')
+    return rel.get("PRETTY_NAME", "Debian")
+
+
+def processador():
+    for linha in ler("/proc/cpuinfo").splitlines():
+        if linha.startswith("model name"):
+            nome = linha.split(":", 1)[1].strip()
+            return f"{nome} ({os.cpu_count()} núcleos)"
+    return f"{platform.machine()} ({os.cpu_count()} núcleos)"
+
+
+def memoria():
+    for linha in ler("/proc/meminfo").splitlines():
+        if linha.startswith("MemTotal"):
+            kb = int(linha.split()[1])
+            return f"{kb / 1024 / 1024:.1f} GB".replace(".", ",")
+    return "?"
+
+
+def disco():
+    t = shutil.disk_usage("/")
+    livre = t.free / 1e9
+    total = t.total / 1e9
+    return f"{livre:.0f} GB livres de {total:.0f} GB".replace(".", ",")
+
+
+def area_de_trabalho():
+    try:
+        v = subprocess.run(["xfce4-session", "--version"], capture_output=True, text=True, timeout=3).stdout
+        num = v.split("(Xfce")[1].split(")")[0].strip() if "(Xfce" in v else ""
+        return f"XFCE {num}".strip()
+    except Exception:
+        return "XFCE"
+
+
+def compositor():
+    def roda(nome):
+        return subprocess.run(["pgrep", "-x", nome], capture_output=True).returncode == 0
+    if roda("picom"):
+        return "picom (vidro completo)"
+    try:
+        v = subprocess.run(["xfconf-query", "-c", "xfwm4", "-p", "/general/use_compositing"],
+                           capture_output=True, text=True, timeout=3).stdout.strip()
+        if v == "true":
+            return "xfwm4 (sem desfoque)"
+    except Exception:
+        pass
+    return "nenhum"
+
+
+def rotulo(texto, classe=None, xalign=0.0, selecionavel=False):
+    l = Gtk.Label(label=texto, xalign=xalign)
+    l.set_line_wrap(True)
+    l.set_selectable(selecionavel)
+    if classe:
+        l.get_style_context().add_class(classe)
+    return l
+
+
+def cartao(linhas):
+    """Um grupo de linhas rótulo/valor, no cartão do tema."""
+    caixa = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+    caixa.get_style_context().add_class("solos-cartao")
+    for chave, valor in linhas:
+        linha = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
+        linha.set_border_width(10)
+        k = rotulo(chave, "dim-label")
+        k.set_size_request(150, -1)
+        linha.pack_start(k, False, False, 0)
+        linha.pack_start(rotulo(valor, selecionavel=True), True, True, 0)
+        caixa.add(linha)
+    return caixa
+
+
+CSS = b"""
+.solos-titulo { font-size: 22pt; font-weight: 700; letter-spacing: -0.5px; }
+.solos-lema { font-style: italic; }
+.solos-cartao { border-radius: 16px; border: 1px solid alpha(@window_fg_color, 0.08); background-color: @card_bg_color; }
+.solos-cartao row { background: none; }
+.solos-tecla { font-family: "JetBrains Mono"; font-size: 9.5pt; padding: 2px 8px; border-radius: 7px;
+               background-color: alpha(@window_fg_color, 0.07); }
+"""
+
+
+def aba_sobre():
+    caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    caixa.set_border_width(24)
+    tema = Gtk.IconTheme.get_default()
+    try:
+        img = Gtk.Image.new_from_pixbuf(tema.load_icon("solos", 96, 0))
+    except Exception:
+        img = Gtk.Image.new_from_icon_name("solos", Gtk.IconSize.DIALOG)
+    caixa.pack_start(img, False, False, 0)
+    caixa.pack_start(rotulo("solOS", "solos-titulo", 0.5), False, False, 0)
+    caixa.pack_start(rotulo("Simples, Organizado, Leve", "solos-lema", 0.5), False, False, 0)
+    caixa.pack_start(rotulo(versao_solos(), "dim-label", 0.5), False, False, 4)
+    caixa.pack_start(cartao([
+        ("Base", base_debian()),
+        ("Área de trabalho", area_de_trabalho()),
+        ("Núcleo", platform.release()),
+        ("Processador", processador()),
+        ("Memória", memoria()),
+        ("Disco", disco()),
+        ("Compositor", compositor()),
+    ]), False, False, 6)
+    return caixa
+
+
+def aba_ajuda():
+    caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    caixa.set_border_width(24)
+    caixa.pack_start(rotulo("Gestos", "solos-titulo"), False, False, 0)
+    atalhos = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+    atalhos.get_style_context().add_class("solos-cartao")
+    for tecla, oque in [
+        ("Super + Espaço", "Buscar apps, arquivos ou na web"),
+        ("Super + A", "Gaveta de apps"),
+        ("Super + E", "Arquivos"),
+        ("Super + T", "Terminal"),
+        ("Super + N", "Escritor"),
+        ("Super + D", "Claro ou escuro"),
+        ("Super + F1", "Esta janela"),
+    ]:
+        linha = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
+        linha.set_border_width(10)
+        t = rotulo(tecla, "solos-tecla")
+        t.set_size_request(150, -1)
+        linha.pack_start(t, False, False, 0)
+        linha.pack_start(rotulo(oque), True, True, 0)
+        atalhos.add(linha)
+    caixa.pack_start(atalhos, False, False, 0)
+    caixa.pack_start(rotulo(
+        "A dock some quando uma janela encosta nela. Em “Ocultar a dock”, na gaveta, "
+        "ela passa a sumir sempre. Programas novos estão na Central de Programas, "
+        "com o Flathub já configurado.", "dim-label"), False, False, 4)
+    botoes = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
+    guia = Gtk.Button(label="Abrir o guia da solOS")
+    guia.get_style_context().add_class("suggested-action")
+    guia.connect("clicked", lambda *_: subprocess.Popen(["xdg-open", GUIA]))
+    tema = Gtk.Button(label="Claro ou escuro")
+    tema.connect("clicked", lambda *_: subprocess.Popen(["solos-aparencia", "alternar"]))
+    botoes.pack_start(guia, False, False, 0)
+    botoes.pack_start(tema, False, False, 0)
+    caixa.pack_end(botoes, False, False, 0)
+    return caixa
+
+
+def main():
+    prov = Gtk.CssProvider()
+    prov.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    jan = Gtk.Window(title="Sobre a solOS")
+    jan.set_icon_name("solos")
+    jan.set_default_size(560, 640)
+    jan.set_position(Gtk.WindowPosition.CENTER)
+    jan.connect("destroy", Gtk.main_quit)
+
+    pilha = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=180)
+    pilha.add_titled(aba_sobre(), "sobre", "Sobre")
+    pilha.add_titled(aba_ajuda(), "ajuda", "Ajuda")
+    troca = Gtk.StackSwitcher(stack=pilha, halign=Gtk.Align.CENTER)
+    troca.set_margin_top(14)
+
+    tudo = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    tudo.pack_start(troca, False, False, 0)
+    rolagem = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+    rolagem.add(pilha)
+    tudo.pack_start(rolagem, True, True, 0)
+    jan.add(tudo)
+    jan.show_all()
+    if len(sys.argv) > 1 and sys.argv[1] == "ajuda":
+        pilha.set_visible_child_name("ajuda")
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

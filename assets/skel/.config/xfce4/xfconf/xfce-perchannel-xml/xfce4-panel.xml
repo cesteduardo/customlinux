@@ -59,7 +59,7 @@
   <property name="plugins" type="empty">
     <!-- o sol: abre a gaveta de aplicativos -->
     <property name="plugin-1" type="string" value="whiskermenu">
-      <property name="button-icon" type="string" value="solos-symbolic"/>
+      <property name="button-icon" type="string" value="grbrands-symbolic"/>
       <property name="show-button-icon" type="bool" value="true"/>
       <property name="show-button-title" type="bool" value="false"/>
       <property name="view-mode" type="int" value="0"/>
@@ -90,6 +90,7 @@
         <value type="string" value="solos-aparencia.desktop"/>
         <value type="string" value="solos-dock.desktop"/>
         <value type="string" value="xfce-settings-manager.desktop"/>
+        <value type="string" value="solos-sobre.desktop"/>
       </property>
       <property name="show-command-settings" type="bool" value="true"/>
       <property name="show-command-lockscreen" type="bool" value="true"/>

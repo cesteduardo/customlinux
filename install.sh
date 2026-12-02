@@ -21,6 +21,7 @@
 set -euo pipefail
 
 NOME="solOS"                      # o nome do sistema, num lugar só
+VERSAO="0.1"
 AQUI=$(cd "$(dirname "$0")" && pwd)
 A="$AQUI/assets"
 FIRMWARE=1; USUARIOS=1; CHROOT=0; PACOTES_APT=1; ISO=0
@@ -124,7 +125,8 @@ for t in solOS solOS-Escuro; do
              org.gnome.Software:Cutefish/system-software-install \
              escritor:Cutefish/text-editor \
              solos-busca:Cutefish/preferences-system-search \
-             solos-dock:Colloid-Light/xfce4-panel; do
+             solos-dock:Colloid-Light/xfce4-panel \
+             solos-aparencia:Cutefish/preferences-color; do
     para=${par%%:*}; de=${par#*:}
     svg="/usr/share/icons/${de%%/*}/apps/scalable/${de#*/}.svg"
     [ -e "$svg" ] && ln -sf "$svg" "/usr/share/icons/$t/apps/scalable/$para.svg"
@@ -148,6 +150,7 @@ done
 install -Dm644 "$A/themes/LICENSE-adw-gtk3" /usr/share/doc/solos/LICENSE-adw-gtk3
 install -Dm644 "$A/brand/solos.svg" /usr/share/icons/hicolor/scalable/apps/solos.svg
 install -Dm644 "$A/brand/solos-symbolic.svg" /usr/share/icons/hicolor/symbolic/apps/solos-symbolic.svg
+install -Dm644 "$A/brand/grbrands-symbolic.svg" /usr/share/icons/hicolor/symbolic/apps/grbrands-symbolic.svg
 install -Dm644 "$A/brand/solos-marca.svg" /usr/share/solos/solos-marca.svg
 install -Dm644 "$A/brand/solos-512.png" /usr/share/pixmaps/solos.png
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
@@ -282,7 +285,8 @@ if [ "$CHROOT" -eq 0 ]; then
   fi
 fi
 
-printf '%s %s\n' "$NOME" "$(git -C "$AQUI" rev-parse --short HEAD 2>/dev/null || echo dev)" > /etc/solos-release
+COMMIT=$(git -C "$AQUI" rev-parse --short HEAD 2>/dev/null || true)
+printf '%s %s%s\n' "$NOME" "$VERSAO" "${COMMIT:+ ($COMMIT)}" > /etc/solos-release
 
 passo "Pronto"
 nota "Reinicie o computador. A $NOME abre na tela de entrada."

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ajuda da solOS
+Name[en]=solOS help
+Comment=Atalhos e o guia do sistema
+Exec=solos-sobre ajuda
+Icon=solos
+Categories=System;
+Keywords=ajuda;atalhos;guia;help;
+NoDisplay=true

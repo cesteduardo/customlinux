@@ -94,6 +94,8 @@ firefox-esr
 firefox-esr-l10n-pt-br
 
 # --- utilidades do sistema ---
+python3-gi
+gir1.2-gtk-3.0
 mate-polkit
 dbus-user-session
 gnome-keyring

@@ -4,7 +4,7 @@
 # virtual não: lá o picom não tem saída, e o solos-sessao liga o
 # compositor do xfwm4.
 if command -v picom >/dev/null 2>&1 && [ -r /etc/xdg/picom/solos.conf ] &&
-   ! systemd-detect-virt -q 2>/dev/null; then
+   ! systemd-detect-virt --vm -q 2>/dev/null; then
   REG="${XDG_CACHE_HOME:-$HOME/.cache}/solos-picom.log"
   mkdir -p "$(dirname "$REG")" 2>/dev/null
   echo "--- Xsession $(date +%T)" >>"$REG"

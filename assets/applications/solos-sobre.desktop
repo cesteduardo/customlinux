@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sobre a solOS
+Name[en]=About solOS
+Comment=O sistema, esta máquina e os atalhos (Super + F1)
+Exec=solos-sobre
+Icon=solos
+Categories=System;Settings;
+Keywords=sobre;sistema;versão;ajuda;atalhos;about;help;
+StartupNotify=true

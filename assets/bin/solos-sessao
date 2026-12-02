@@ -21,6 +21,7 @@ atalho '<Super>e' thunar
 atalho '<Super>t' xfce4-terminal
 atalho '<Super>n' 'gtk-launch escritor'
 atalho '<Super>d' 'solos-aparencia alternar'
+atalho '<Super>F1' 'solos-sobre ajuda'
 
 # 3. o vidro. Num computador de verdade, quem compõe é o picom (desfoque,
 # cantos, sombra, movimento). Numa máquina virtual sem aceleração 3D o picom
@@ -35,8 +36,8 @@ compositor_xfwm4() {
   xfconf-query -c xfwm4 -p /general/use_compositing -s true 2>/dev/null
 }
 for _ in $(seq 1 40); do pgrep -u "$EU" -x xfwm4 >/dev/null && break; sleep 0.25; done
-if systemd-detect-virt -q 2>/dev/null; then
-  compositor_xfwm4 "máquina virtual: $(systemd-detect-virt 2>/dev/null)"
+if systemd-detect-virt --vm -q 2>/dev/null; then
+  compositor_xfwm4 "máquina virtual: $(systemd-detect-virt --vm 2>/dev/null)"
 else
   # o compositor do xfwm4 não pode segurar a tela: o vidro é do picom
   xfconf-query -c xfwm4 -p /general/use_compositing -s false 2>/dev/null
