@@ -1,0 +1,4 @@
+# solOS: se a memória acabar, fecha o processo mais guloso antes de o
+# sistema travar. O navegador sai primeiro; a sessão gráfica, nunca.
+# (Sem aspas nem espaços: o systemd passa esta linha dividida em palavras.)
+EARLYOOM_ARGS="-m 4 -s 8 -r 3600 --avoid (^|/)(xfce4-session|xfwm4|xfce4-panel|Xorg|lightdm|picom|systemd)$ --prefer (^|/)(firefox-esr|chromium|electron)$"

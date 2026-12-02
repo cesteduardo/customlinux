@@ -1,0 +1,35 @@
+# solOS: boot. Fundo grafite, o sol no centro, respirando.
+Window.SetBackgroundTopColor(0.043, 0.043, 0.051);
+Window.SetBackgroundBottomColor(0.043, 0.043, 0.051);
+
+sol.image = Image("sol.png");
+sol.sprite = Sprite(sol.image);
+sol.x = Window.GetX() + Window.GetWidth() / 2 - sol.image.GetWidth() / 2;
+sol.y = Window.GetY() + Window.GetHeight() / 2 - sol.image.GetHeight() / 2;
+sol.sprite.SetPosition(sol.x, sol.y, 1);
+
+t = 0;
+fun pulso() {
+  t += 1;
+  sol.sprite.SetOpacity(0.62 + 0.38 * Math.Sin(t / 22));
+}
+Plymouth.SetRefreshFunction(pulso);
+
+# disco criptografado: um campo discreto embaixo do sol
+fun pede_senha(prompt, bullets) {
+  aviso.image = Image.Text(prompt, 0.95, 0.95, 0.96, 1, "Inter 11");
+  aviso.sprite = Sprite(aviso.image);
+  aviso.sprite.SetPosition(Window.GetWidth() / 2 - aviso.image.GetWidth() / 2, sol.y + 190, 2);
+  pontos = "";
+  for (i = 0; i < bullets; i++) pontos += "●";
+  campo.image = Image.Text(pontos, 0.95, 0.95, 0.96, 1, "Inter 14");
+  campo.sprite = Sprite(campo.image);
+  campo.sprite.SetPosition(Window.GetWidth() / 2 - campo.image.GetWidth() / 2, sol.y + 220, 2);
+}
+Plymouth.SetDisplayPasswordFunction(pede_senha);
+
+fun normal() {
+  aviso.sprite.SetOpacity(0);
+  campo.sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(normal);

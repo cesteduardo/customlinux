@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=GNOME Software
+Exec=gnome-software --gapplication-service
+Hidden=true

@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# solos-aparencia: troca a solOS entre claro e escuro, num gesto só.
+#
+#   solos-aparencia claro | escuro | alternar | aplicar
+#
+# Muda junto tudo o que tem cor: tema GTK 3, apps GTK 4/libadwaita,
+# moldura das janelas, ícones, vidro dos painéis, papel de parede e
+# terminal. A escolha fica em ~/.config/solos/aparencia e volta no login.
+set -u
+ESTADO_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/solos"
+ESTADO="$ESTADO_DIR/aparencia"
+PAPEL_DIR=/usr/share/backgrounds/solos
+mkdir -p "$ESTADO_DIR"
+
+ACAO=${1:-alternar}
+atual=$(cat "$ESTADO" 2>/dev/null || echo claro)
+case "$ACAO" in
+  claro|escuro) modo=$1 ;;
+  alternar) [ "$atual" = claro ] && modo=escuro || modo=claro ;;
+  aplicar) modo=$atual ;;
+  *) echo "uso: solos-aparencia claro|escuro|alternar|aplicar" >&2; exit 2 ;;
+esac
+echo "$modo" > "$ESTADO"
+
+xq() { xfconf-query -c "$1" -p "$2" --create -t "$3" -s "$4" 2>/dev/null; }
+
+if [ "$modo" = escuro ]; then
+  GTK=solOS-Escuro; ICONES=WhiteSur-orange-dark; PREF=prefer-dark
+  PAPEL=$PAPEL_DIR/sol-escuro.jpg
+else
+  GTK=solOS; ICONES=WhiteSur-orange; PREF=default
+  PAPEL=$PAPEL_DIR/sol-claro.jpg
+fi
+
+# GTK 3, ícones e moldura
+xq xsettings /Net/ThemeName string "$GTK"
+xq xsettings /Net/IconThemeName string "$ICONES"
+xq xfwm4 /general/theme string "$GTK"
+
+# GTK 4 / libadwaita (Central de Programas, apps do Flathub)
+if command -v gsettings >/dev/null; then
+  gsettings set org.gnome.desktop.interface color-scheme "$PREF" 2>/dev/null
+  gsettings set org.gnome.desktop.interface accent-color red 2>/dev/null
+  gsettings set org.gnome.desktop.interface gtk-theme "$GTK" 2>/dev/null
+  gsettings set org.gnome.desktop.interface icon-theme "$ICONES" 2>/dev/null
+fi
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+if [ "$modo" = escuro ]; then
+  cat > "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css" <<'EOF'
+/* solOS escuro: gerado por solos-aparencia */
+@define-color accent_bg_color #f0392f;
+@define-color accent_color #ff6a60;
+@define-color window_bg_color #17171b;
+@define-color view_bg_color #121215;
+@define-color headerbar_bg_color #17171b;
+@define-color sidebar_bg_color #1e1e23;
+@define-color card_bg_color rgba(255, 255, 255, 0.05);
+@define-color popover_bg_color #1e1e23;
+@define-color dialog_bg_color #1e1e23;
+@define-color window_fg_color #f3f3f5;
+@define-color view_fg_color #f3f3f5;
+EOF
+else
+  cat > "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css" <<'EOF'
+/* solOS claro: gerado por solos-aparencia */
+@define-color accent_bg_color #e4322a;
+@define-color accent_color #c8261f;
+@define-color window_bg_color #f7f7f8;
+@define-color view_bg_color #ffffff;
+@define-color headerbar_bg_color #f7f7f8;
+@define-color sidebar_bg_color #efeff2;
+@define-color card_bg_color #ffffff;
+@define-color popover_bg_color #ffffff;
+@define-color dialog_bg_color #f7f7f8;
+@define-color window_fg_color #1c1c1e;
+@define-color view_fg_color #1c1c1e;
+EOF
+fi
+
+# vidro dos painéis: vem do tema GTK (sol.css), troca junto com ele
+xfconf-query -c xfce4-panel -p /panels/dark-mode --create -t bool -s "$([ "$modo" = escuro ] && echo true || echo false)" 2>/dev/null
+
+# papel de parede em todos os monitores conectados
+if command -v xrandr >/dev/null && [ -n "${DISPLAY:-}" ]; then
+  for mon in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
+    for ws in 0 1 2 3; do
+      base=/backdrop/screen0/monitor$mon/workspace$ws
+      xq xfce4-desktop "$base/last-image" string "$PAPEL"
+      xq xfce4-desktop "$base/image-style" int 5
+      xq xfce4-desktop "$base/color-style" int 0
+    done
+  done
+fi
+
+# terminal: tinta e papel do Escritor (o xfce4-terminal 1.1 guarda tudo no
+# xfconf e aplica na hora, inclusive nas janelas já abertas)
+if [ "$modo" = escuro ]; then
+  FG='#dcdde0'; BG='#141417'; CUR='#ff4a3f'
+  PAL='#1c1c20;#ff6a60;#6cbd75;#e5a840;#5aa8ea;#bd8ade;#5fc2c9;#c2c4ca;#4b5057;#ff8a80;#8ad694;#f0c060;#7cbcf2;#d1a6ec;#80d6dc;#f3f3f5'
+else
+  FG='#1c1c1e'; BG='#ffffff'; CUR='#e4322a'
+  PAL='#1c1c1e;#c8261f;#3f8f4a;#a8761a;#2b6fd6;#7a5aa8;#2a8a94;#8e9096;#6e6e76;#e4322a;#4f9f5a;#c98a1f;#3a8fd4;#98639f;#3aa0aa;#c2c6cc'
+fi
+xq xfce4-terminal /font-use-system bool false
+xq xfce4-terminal /font-name string "JetBrains Mono 11"
+xq xfce4-terminal /color-use-theme bool false
+xq xfce4-terminal /color-foreground string "$FG"
+xq xfce4-terminal /color-background string "$BG"
+xq xfce4-terminal /color-cursor string "$CUR"
+xq xfce4-terminal /color-cursor-use-default bool false
+xq xfce4-terminal /color-bold string "$FG"
+xq xfce4-terminal /color-bold-use-default bool false
+xq xfce4-terminal /color-palette string "$PAL"
+xq xfce4-terminal /tab-activity-color string "$CUR"
+xq xfce4-terminal /misc-menubar-default bool false
+xq xfce4-terminal /misc-toolbar-default bool false
+xq xfce4-terminal /misc-cursor-shape string TERMINAL_CURSOR_SHAPE_IBEAM
+xq xfce4-terminal /misc-cursor-blinks bool true
+xq xfce4-terminal /misc-default-geometry string 96x28
+xq xfce4-terminal /scrolling-bar string TERMINAL_SCROLLBAR_NONE
+xq xfce4-terminal /title-mode string TERMINAL_TITLE_REPLACE
+exit 0

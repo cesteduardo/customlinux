@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Claro ou escuro
+Name[en]=Light or dark
+Comment=Alterna a aparência do sistema
+Exec=solos-aparencia alternar
+Icon=solos
+Categories=Settings;DesktopSettings;
+Keywords=tema;escuro;claro;aparência;dark;light;
+StartupNotify=false

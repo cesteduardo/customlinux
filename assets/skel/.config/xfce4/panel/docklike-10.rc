@@ -1,0 +1,14 @@
+[user]
+pinned=/usr/share/applications/firefox-esr.desktop;/usr/share/applications/thunar.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/org.xfce.mousepad.desktop;/usr/share/applications/org.gnome.Software.desktop;/usr/share/applications/xfce-settings-manager.desktop;
+onlyDisplayVisible=false
+onlyDisplayScreen=false
+forceIconSize=true
+iconSize=44
+indicatorOrientation=0
+indicatorStyle=1
+inactiveIndicatorStyle=1
+indicatorColorFromTheme=true
+showPreviews=true
+showWindowCount=false
+middleButtonBehavior=0
+keyboardShortcuts=false

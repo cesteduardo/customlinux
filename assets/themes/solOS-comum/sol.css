@@ -1,0 +1,201 @@
+/* solOS, camada de detalhe.
+   Vale para o claro e o escuro: só usa nomes de cor (sol_* e os do
+   adw-gtk3), nunca um valor solto. Três ideias, nesta ordem:
+
+   1. Contenção do Escritor: a seleção é um preenchimento de tinta, não
+      uma faixa de cor; o vermelho fica para o que é ação ou estado.
+   2. Vidro: barra, dock, menu e avisos são translúcidos, com um aro de
+      luz em cima. O desfoque de trás é do picom; aqui só a película.
+   3. Curvatura da One UI: raios generosos e alvos de toque folgados. */
+
+/* ---------- seleção: tinta, não cor ---------- */
+treeview.view:selected,
+.view:selected,
+iconview:selected,
+list row:selected,
+row:selected,
+placessidebar row:selected,
+.sidebar row:selected {
+  background-color: alpha(@window_fg_color, 0.09);
+  color: @window_fg_color;
+}
+treeview.view:selected:focus,
+.view:selected:focus,
+row:selected:focus {
+  background-color: alpha(@window_fg_color, 0.12);
+}
+selection,
+entry selection,
+textview text selection,
+label selection {
+  background-color: alpha(@accent_bg_color, 0.22);
+  color: @window_fg_color;
+}
+
+/* ---------- foco: anel macio, sem contorno pontilhado ---------- */
+*:focus-visible { outline-color: alpha(@accent_bg_color, 0.55); }
+entry:focus-within {
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.85),
+              0 0 0 3px alpha(@accent_bg_color, 0.16);
+}
+
+/* ---------- botões e campos: o raio de 10 e um fio de meio tom ---------- */
+button { min-height: 26px; padding: 4px 12px; }
+button.suggested-action {
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.28), inset 0 -1px rgba(0, 0, 0, 0.16);
+}
+entry { min-height: 32px; padding-left: 10px; padding-right: 10px; }
+
+/* ---------- menus de contexto: vidro forte ---------- */
+menu,
+.menu,
+.context-menu {
+  background-color: @popover_bg_color;
+  border-radius: 16px;
+  padding: 6px;
+  border: 1px solid @sol_anel;
+  box-shadow: inset 0 1px @sol_aro;
+}
+menu menuitem,
+.menu menuitem { border-radius: 9px; min-height: 28px; padding: 2px 10px; }
+menu menuitem:hover,
+.menu menuitem:hover {
+  background-color: alpha(@window_fg_color, 0.08);
+  color: @window_fg_color;
+}
+menu separator { margin: 4px 8px; background-color: alpha(@window_fg_color, 0.08); }
+
+/* dica de ferramenta: a pílula de tinta do gr-ui.css */
+tooltip,
+tooltip.background {
+  background-color: alpha(@window_fg_color, 0.92);
+  color: @window_bg_color;
+  border-radius: 10px;
+  border: none;
+  box-shadow: none;
+}
+tooltip * { color: @window_bg_color; }
+
+/* ---------- barra de rolagem fina, que engorda no hover ---------- */
+scrollbar slider { min-width: 6px; min-height: 6px; border-radius: 99px; }
+scrollbar:hover slider { min-width: 9px; min-height: 9px; }
+
+/* ================================================================
+   PAINEL (barra de cima e dock). A película do vidro mora aqui, e não
+   no xfconf: o tema troca, a película troca junto. O desfoque de trás
+   é do picom. O aro de cima é o fio de luz do vidro líquido.
+   ================================================================ */
+.xfce4-panel.background {
+  background-color: @sol_vidro;
+  background-image: none;
+  border: none;
+  box-shadow: inset 0 1px @sol_aro, inset 0 -1px @sol_anel;
+}
+.xfce4-panel.background button {
+  border-radius: 99px;
+  padding: 0 6px;
+  margin: 3px 1px;
+  color: @window_fg_color;
+  box-shadow: none;
+  border: none;
+}
+.xfce4-panel.background button:hover {
+  background-color: alpha(@window_fg_color, 0.08);
+}
+.xfce4-panel.background button:checked,
+.xfce4-panel.background button:active {
+  background-color: alpha(@window_fg_color, 0.13);
+}
+.xfce4-panel.background label {
+  font-weight: 600;
+  color: @window_fg_color;
+}
+#whiskermenu-button { padding: 0 10px; }
+
+/* ---------- menu Whisker: a gaveta de apps, um cartão de vidro ----------
+   (a película é a opacidade do próprio Whisker, menu-opacity=92: abaixo de
+   100 ele pede uma janela com canal alfa, e o picom desfoca o que está atrás) */
+#whiskermenu-window {
+  background-color: @popover_bg_color;
+  border-radius: 26px;
+  border: 1px solid @sol_anel;
+  box-shadow: inset 0 1px @sol_aro;
+}
+#whiskermenu-window entry {
+  border-radius: 99px;
+  min-height: 38px;
+  padding-left: 16px;
+  background-color: alpha(@window_fg_color, 0.06);
+  box-shadow: none;
+  border: none;
+}
+#whiskermenu-window entry:focus-within {
+  background-color: alpha(@window_fg_color, 0.08);
+  box-shadow: 0 0 0 2px alpha(@accent_bg_color, 0.45);
+}
+#whiskermenu-window treeview.view,
+#whiskermenu-window iconview,
+#whiskermenu-window scrolledwindow,
+#whiskermenu-window viewport { background-color: transparent; }
+#whiskermenu-window frame > border,
+#whiskermenu-window scrolledwindow,
+#whiskermenu-window scrolledwindow.frame,
+#whiskermenu-window .frame { border: none; box-shadow: none; }
+#whiskermenu-window iconview { padding: 6px; }
+#whiskermenu-window iconview:hover,
+#whiskermenu-window treeview.view:hover {
+  background-color: alpha(@window_fg_color, 0.06);
+  border-radius: 14px;
+}
+#whiskermenu-window iconview:selected,
+#whiskermenu-window treeview.view:selected {
+  background-color: alpha(@window_fg_color, 0.10);
+  color: @window_fg_color;
+  border-radius: 14px;
+}
+#whiskermenu-window button {
+  border-radius: 99px;
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+}
+#whiskermenu-window button:hover { background-color: alpha(@window_fg_color, 0.08); }
+#whiskermenu-window button:checked {
+  background-color: alpha(@window_fg_color, 0.11);
+  color: @window_fg_color;
+}
+#whiskermenu-window .category-button { padding: 6px 12px; }
+#whiskermenu-window label { color: @window_fg_color; }
+
+/* ---------- Thunar: barra lateral silenciosa, caminho em pílulas soltas ---------- */
+.thunar placessidebar,
+.thunar .sidebar { background-color: @sidebar_bg_color; }
+.thunar toolbar { padding: 6px 8px; }
+.thunar .path-bar,
+.thunar .path-bar > box,
+.thunar .location-button,
+.thunar toolbar .linked {
+  background: none;
+  box-shadow: none;
+  border: none;
+}
+.thunar .path-bar button,
+.thunar .path-bar-button {
+  border-radius: 99px;
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: @sol_tinta_2;
+  padding: 2px 10px;
+}
+.thunar .path-bar button:hover,
+.thunar .path-bar-button:hover { background-color: alpha(@window_fg_color, 0.07); color: @window_fg_color; }
+.thunar .path-bar button:checked,
+.thunar .path-bar-button:checked {
+  background-color: alpha(@window_fg_color, 0.09);
+  color: @window_fg_color;
+  font-weight: 600;
+}
+
+/* ---------- terminal: margem de respiro, como a folha do Escritor ---------- */
+vte-terminal { padding: 10px 14px; }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=solOS: sessão
+Comment=Aparência, papel de parede e compositor
+Exec=solos-sessao
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

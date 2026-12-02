@@ -1,0 +1,5 @@
+# solOS: swap comprimido na RAM (zstd). 50% da RAM: em 8 GB, até ~4 GB
+# de páginas comprimidas, que cabem em pouco mais de 1 GB real.
+ALGO=zstd
+PERCENT=50
+PRIORITY=100

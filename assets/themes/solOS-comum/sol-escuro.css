@@ -1,0 +1,48 @@
+/* solOS, paleta escura.
+   Não é inversão: cada papel recebe o seu valor (a regra do gr-ui.css).
+   O vermelho sobe para #ff4a3f, porque #e4322a sobre grafite não passa
+   do mínimo de contraste para texto. */
+
+@define-color sol_tinta #f3f3f5;
+@define-color sol_tinta_2 #9c9ca6;
+@define-color sol_tinta_3 #6b6b75;
+@define-color sol_papel #121215;
+@define-color sol_fundo #17171b;
+@define-color sol_afundado #1e1e23;
+@define-color sol_fio #2a2a30;
+@define-color sol_vermelho #ff4a3f;
+@define-color sol_vidro rgba(22, 22, 26, 0.62);
+@define-color sol_vidro_forte rgba(30, 30, 35, 0.86);
+@define-color sol_aro rgba(255, 255, 255, 0.16);
+@define-color sol_anel rgba(255, 255, 255, 0.10);
+
+@define-color accent_bg_color #f0392f;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #ff6a60;
+@define-color destructive_bg_color #e0352b;
+@define-color destructive_color #ff6a60;
+@define-color error_bg_color #e0352b;
+@define-color error_color #ff6a60;
+
+@define-color window_bg_color @sol_fundo;
+@define-color window_fg_color @sol_tinta;
+@define-color view_bg_color @sol_papel;
+@define-color view_fg_color @sol_tinta;
+@define-color headerbar_bg_color @sol_fundo;
+@define-color headerbar_fg_color @sol_tinta;
+@define-color headerbar_backdrop_color @sol_fundo;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+@define-color sidebar_bg_color @sol_afundado;
+@define-color sidebar_fg_color @sol_tinta;
+@define-color sidebar_backdrop_color #1b1b20;
+@define-color sidebar_border_color rgba(0, 0, 0, 0.36);
+@define-color card_bg_color rgba(255, 255, 255, 0.05);
+@define-color card_fg_color @sol_tinta;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+@define-color dialog_bg_color #1e1e23;
+@define-color dialog_fg_color @sol_tinta;
+@define-color popover_bg_color @sol_vidro_forte;
+@define-color popover_fg_color @sol_tinta;
+@define-color popover_shade_color rgba(0, 0, 0, 0.25);
+@define-color shade_color rgba(0, 0, 0, 0.25);
+@define-color thumbnail_bg_color #24242a;

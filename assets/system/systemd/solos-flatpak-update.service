@@ -1,0 +1,10 @@
+[Unit]
+Description=solOS: atualiza os aplicativos Flatpak
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/flatpak update --system --noninteractive --assumeyes

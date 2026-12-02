@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tinta" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5247"/>
+      <stop offset="1" stop-color="#d42a22"/>
+    </linearGradient>
+    <linearGradient id="aro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".35" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".18"/>
+    </linearGradient>
+    <radialGradient id="brilho" cx=".3" cy=".08" r=".75">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#tinta)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#brilho)"/>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="27.25" fill="none" stroke="url(#aro)" stroke-width="1.5"/>
+  <svg x="27" y="27" width="74" height="74" viewBox="22.5 22 84 84"><g transform="translate(25.30,24.00)"><g transform="scale(1.00125) translate(-16.0,-8.2)">
+    <defs>
+      <clipPath id="fti"><rect x="-60" y="-60" width="220" height="107"/></clipPath>
+      <clipPath id="fbi"><rect x="-60" y="53" width="220" height="160"/></clipPath>
+    </defs>
+    <g fill="#ffffff" transform="rotate(-22 50 50)">
+      <g clip-path="url(#fti)"><circle cx="50" cy="50" r="38" transform="translate(10,0)"/></g>
+      <g clip-path="url(#fbi)"><circle cx="50" cy="50" r="38"/></g>
+    </g></g></g></svg>
+</svg>
