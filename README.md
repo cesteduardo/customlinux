@@ -7,6 +7,10 @@ instalado, sem ambiente gráfico, e o transforma na solOS.
 
 ![Área de trabalho clara](docs/prints/01-area-de-trabalho-clara.jpg)
 
+## Vitrine no navegador
+
+A identidade nova (entrada com som, barra, dock, gaveta, janelas, claro e escuro) pode ser vista em **https://grbrands.com.br/solos/**, sem instalar nada. O código fica em `web/`; `web/publicar.sh` copia para a pasta do site e o deploy é um passo à parte.
+
 ## O que ela é
 
 - **Base:** Debian 13 (trixie), atualizado pelo próprio Debian.
@@ -57,6 +61,13 @@ o Calamares, o instalador gráfico, para gravar o sistema no disco.
 
 ```bash
 sudo iso/construir.sh
+```
+
+- **Fora do Debian** (Arch, CachyOS, Fedora), com o Docker ligado. A ISO
+  sai em `_iso/`:
+
+```bash
+sudo iso/construir-no-docker.sh
 ```
 
 Na VM, reserve 2 núcleos, 4 GB de RAM e 25 GB de disco. Ative o EFI se

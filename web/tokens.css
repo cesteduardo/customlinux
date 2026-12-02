@@ -1,0 +1,53 @@
+/* solOS: a identidade em variáveis. É a fonte dos valores que depois vão
+   para o GNOME de verdade (tema do Shell, destaque, GDM). As cores são as do
+   estilo único do grbrands.com.br. Um destaque só: o vermelho. */
+
+@font-face { font-family: Inter; src: url(fontes/Inter-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Inter; src: url(fontes/Inter-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Inter; src: url(fontes/Inter-SemiBold.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  --fundo: #EEEEE7;
+  --superficie: #FBFBF8;
+  --tinta: #0E0E10;
+  --tinta-2: #5C5C63;            /* a segunda linha, em cinza */
+  --linha: #DCDCD3;
+  --vermelho: #E3362E;
+
+  /* vidro do GR Vagas: branco 62%, desfoque 10 px, aro de 1 px, sombra baixa */
+  --vidro: rgba(255, 255, 255, .62);
+  --vidro-aro: rgba(255, 255, 255, .7);
+  --vidro-desfoque: blur(10px) saturate(1.4);
+  --sombra-baixa: 0 1px 2px rgba(14, 14, 16, .08), 0 6px 18px -8px rgba(14, 14, 16, .22);
+  --sombra-janela: 0 1px 3px rgba(14, 14, 16, .10), 0 18px 48px -12px rgba(14, 14, 16, .30);
+
+  --raio-campo: 8px;
+  --raio-botao: 10px;
+  --raio-cartao: 12px;
+  --raio-janela: 14px;
+  --raio-pilula: 999px;
+
+  --fonte: Inter, system-ui, sans-serif;
+
+  --abrir: 200ms;
+  --fechar: 150ms;
+  --curva: cubic-bezier(.2, .8, .2, 1);
+
+  color-scheme: light;
+}
+
+[data-theme=dark] {
+  --fundo: #000;
+  --superficie: #0D0D0F;
+  --tinta: #F2F2EF;
+  --tinta-2: #8E8E95;
+  --linha: #232327;
+  --vermelho: #FF4A40;
+
+  --vidro: rgba(255, 255, 255, .10);
+  --vidro-aro: rgba(255, 255, 255, .12);
+  --sombra-baixa: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 20px -8px rgba(0, 0, 0, .8);
+  --sombra-janela: 0 0 0 1px rgba(255, 255, 255, .06), 0 20px 50px -12px rgba(0, 0, 0, .9);
+
+  color-scheme: dark;
+}
