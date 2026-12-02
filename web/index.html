@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>solOS</title>
+  <meta name="description" content="solOS: a vitrine do sistema da GR Brands.">
+  <link rel="icon" href="marca/gr-simbolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="solos.css">
+  <script>
+    // tema antes do primeiro quadro, sem piscar
+    try { var t = localStorage.getItem('solos.tema'); if (t === 'escuro') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="palco">
+    <div id="tela" aria-live="polite">
+      <section id="tela-desligada" class="camada" data-ativa></section>
+      <section id="tela-abertura" class="camada"></section>
+      <section id="tela-entrada" class="camada"></section>
+      <section id="tela-desktop" class="camada"></section>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

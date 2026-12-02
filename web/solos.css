@@ -1,0 +1,27 @@
+/* solOS: o desenho de cada peça. Os valores vêm de tokens.css.
+   Em movimento, só transform e opacity. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--fonte);
+  font-size: 14px;
+  color: var(--tinta);
+  background: #000;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; }
+
+/* o palco ocupa a janela; a tela tem sempre 1280×800 e é encaixada por escala */
+#palco { position: fixed; inset: 0; overflow: hidden; background: #000; }
+#tela {
+  position: absolute; left: 0; top: 0;
+  width: 1280px; height: 800px;
+  transform-origin: 0 0;
+  background: var(--fundo);
+  overflow: hidden;
+}
+
+.camada { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 300ms var(--curva), visibility 0s 300ms; }
+.camada[data-ativa] { opacity: 1; visibility: visible; transition: opacity 300ms var(--curva); }

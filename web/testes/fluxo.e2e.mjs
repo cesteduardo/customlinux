@@ -1,0 +1,54 @@
+// Testes de fluxo da vitrine no Chromium (playwright-core + Chromium do cache).
+// Uso: npm run e2e            (sobe o servidor local na porta 4870)
+//      SOLOS_URL=https://grbrands.com.br/solos/ npm run e2e   (no ar)
+// Para no primeiro erro, com código 1.
+import { chromium } from 'playwright-core';
+import { existsSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { subir } from './servidor.mjs';
+
+const CACHE = `${homedir()}/.cache/ms-playwright`;
+const pasta = readdirSync(CACHE).filter((d) => /^chromium-\d+$/.test(d)).sort().pop();
+const CHROME = [`${CACHE}/${pasta}/chrome-linux64/chrome`, `${CACHE}/${pasta}/chrome-linux/chrome`].find(existsSync);
+
+const local = !process.env.SOLOS_URL;
+const servidor = local ? await subir(4870) : null;
+const URL_BASE = process.env.SOLOS_URL || 'http://127.0.0.1:4870/';
+
+const casos = [];
+const caso = (nome, fn) => casos.push({ nome, fn });
+
+// abre uma página nova; guarda os erros de página para cada caso conferir
+async function abrir(navegador, opcoes = {}) {
+  const ctx = await navegador.newContext({ viewport: { width: 1280, height: 800 }, ...opcoes });
+  const page = await ctx.newPage();
+  page.erros = [];
+  page.on('pageerror', (e) => page.erros.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') page.erros.push(m.text()); });
+  await page.goto(URL_BASE);
+  return page;
+}
+function confere(cond, msg) { if (!cond) throw new Error(msg); }
+
+// ------------------------------------------------------------------ casos
+caso('página abre', async (nav) => {
+  const page = await abrir(nav);
+  const fonte = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  confere(fonte.startsWith('Inter'), `fonte = ${fonte}`);
+  const robots = await page.getAttribute('meta[name=robots]', 'content');
+  confere(/noindex/.test(robots), 'sem noindex');
+  confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  await page.context().close();
+});
+
+// ------------------------------------------------------------------ roda
+const navegador = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
+let falhou = false;
+for (const c of casos) {
+  const t0 = Date.now();
+  try { await c.fn(navegador); console.log(`ok: ${c.nome} (${Date.now() - t0} ms)`); }
+  catch (e) { console.log(`FALHOU: ${c.nome}\n  ${e.message}`); falhou = true; break; }
+}
+await navegador.close();
+if (servidor) await servidor.fechar();
+process.exit(falhou ? 1 : 0);

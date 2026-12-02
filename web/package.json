@@ -1,0 +1,12 @@
+{
+  "name": "solos-vitrine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test testes/*.test.mjs",
+    "e2e": "node testes/fluxo.e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
