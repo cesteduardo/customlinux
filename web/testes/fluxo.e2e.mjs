@@ -232,6 +232,41 @@ caso('Configurações alterna o tema junto com o menu da barra, e o Sobre traz a
   await page.context().close();
 });
 
+
+caso('gaveta: sol abre, Super e Ctrl+Espaço abrem com foco na busca, Enter abre o app, Esc fecha', async (nav) => {
+  const page = await noDesktop(nav);
+  await page.click('#barra-sol');
+  await page.waitForSelector('#gaveta[data-aberta]', { state: 'visible' });
+  confere(await page.locator('#gaveta [data-app]').count() === 7, 'a grade não tem os 7 apps');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#gaveta:not([data-aberta])', { state: 'attached' });
+
+  await page.keyboard.press('Meta');
+  await page.waitForSelector('#gaveta[data-aberta]', { state: 'visible' });
+  confere(await page.evaluate(() => document.activeElement?.id) === 'gaveta-busca', 'Super não pôs o foco na busca');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#gaveta:not([data-aberta])', { state: 'attached' });
+
+  await page.keyboard.press('Control+Space');
+  await page.waitForSelector('#gaveta[data-aberta]', { state: 'visible' });
+  confere(await page.evaluate(() => document.activeElement?.id) === 'gaveta-busca', 'Ctrl+Espaço não pôs o foco na busca');
+  await page.keyboard.type('term');
+  confere(await page.locator('#gaveta [data-app]:visible').count() === 1, 'a busca não filtrou');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.janela[data-app=terminal]');
+  await page.waitForSelector('#gaveta:not([data-aberta])', { state: 'attached' });
+  confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  await page.context().close();
+});
+
+caso('busca sem resultado diz que não achou', async (nav) => {
+  const page = await noDesktop(nav);
+  await page.keyboard.press('Control+Space');
+  await page.keyboard.type('xyzw');
+  confere(/Nada encontrado/.test(await page.textContent('#gaveta')), 'sem a mensagem de nada encontrado');
+  await page.context().close();
+});
+
 // ------------------------------------------------------------------ roda
 const navegador = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
 let falhou = false;

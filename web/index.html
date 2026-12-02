@@ -76,6 +76,11 @@
             <button type="button" data-acao="desligar" data-t-label="estado_desligar" aria-label="Desligar"><i class="sim sim-desligar"></i></button>
           </div>
         </div>
+        <div id="gaveta" role="dialog" aria-modal="true" data-t-label="busca_dica" aria-label="Buscar apps">
+          <label class="gaveta-campo vidro"><i class="sim sim-busca"></i><input id="gaveta-busca" type="search" autocomplete="off" spellcheck="false" data-t-placeholder="busca_dica" placeholder="Buscar apps"></label>
+          <div class="gaveta-grade"></div>
+          <p class="gaveta-nada" data-t="busca_nada" hidden>Nada encontrado</p>
+        </div>
         <div id="aviso-ola" class="aviso vidro" role="status">
           <img src="marca/gr-simbolo.svg" alt="" width="28" height="28">
           <div><strong data-t="aviso_ola_titulo">Boas-vindas à solOS</strong><p data-t="aviso_ola_texto">Esta é uma vitrine. Mexa à vontade.</p></div>

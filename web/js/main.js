@@ -5,6 +5,7 @@ import { ligar, temWebGL2 } from './abertura.js';
 import { montarEntrada } from './entrada.js';
 import { montarDesktop, definirTema } from './desktop.js';
 import { montarJanelas } from './janelas.js';
+import { montarGaveta } from './gaveta.js';
 
 export const vitrine = { lingua: linguaSalva() };
 
@@ -45,3 +46,5 @@ montarDesktop(document.getElementById('tela-desktop'), {
 const janelas = montarJanelas(document.getElementById('janelas'), { vitrine, definirTema });
 vitrine.abrirApp = janelas.abrirJanela;
 vitrine.janelas = janelas;
+const gaveta = montarGaveta(document.getElementById('tela-desktop'), { vitrine, fluxo, abrirApp: (id) => janelas.abrirJanela(id) });
+vitrine.abrirGaveta = gaveta.abrirGaveta;

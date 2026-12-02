@@ -283,3 +283,25 @@ html.is-intro .glass-intro, .glass-intro.is-saindo, .glass-intro.is-pulando { di
 .cartao.lista p > span:last-child { color: var(--tinta-2); }
 .cartao.lista a { color: inherit; }
 .gr { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------------------------------------------------------------- gaveta
+   a grade do GNOME: o desktop desfoca atrás, busca em pílula, grade */
+#gaveta {
+  position: absolute; z-index: 45; inset: 32px 0 0; padding: 40px 0 120px;
+  display: flex; flex-direction: column; align-items: center; gap: 36px;
+  background: color-mix(in srgb, var(--fundo) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--fechar) var(--curva), visibility 0s var(--fechar);
+}
+#gaveta[data-aberta] { opacity: 1; visibility: visible; transition: opacity var(--abrir) var(--curva); }
+.gaveta-campo { width: 420px; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: var(--raio-pilula); color: var(--tinta-2); }
+.gaveta-campo input { flex: 1; border: 0; background: none; outline: none; font: inherit; font-size: 15px; color: var(--tinta); }
+.gaveta-campo input::-webkit-search-cancel-button { display: none; }
+.gaveta-campo:focus-within { box-shadow: inset 0 0 0 2px var(--vermelho), var(--sombra-baixa); }
+.gaveta-grade { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 12px; max-width: 760px; transform-origin: 50% 0; }
+.gaveta-app { width: 120px; display: grid; justify-items: center; gap: 10px; padding: 14px 6px; border: 0; border-radius: var(--raio-cartao); background: none; cursor: pointer; font-size: 13px; font-weight: 500; }
+.gaveta-app:hover, .gaveta-app:focus-visible { background: color-mix(in srgb, var(--tinta) 7%, transparent); outline: none; }
+.gaveta-app[hidden] { display: none; }
+.gaveta-app img { width: 64px; height: 64px; }
+.gaveta-nada { margin: 0; color: var(--tinta-2); }
