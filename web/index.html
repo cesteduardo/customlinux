@@ -31,7 +31,24 @@
       <section id="tela-abertura" class="camada">
         <img class="abertura-marca" src="marca/gr-simbolo.svg" alt="" width="96" height="96">
       </section>
-      <section id="tela-entrada" class="camada"></section>
+      <section id="tela-entrada" class="camada papel">
+        <div id="entrada">
+          <div class="entrada-relogio">
+            <p id="entrada-hora">9:41</p>
+            <p id="entrada-data"></p>
+          </div>
+          <form id="entrada-form" class="entrada-conta" autocomplete="off">
+            <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg></span>
+            <p id="entrada-nome" data-t="usuario">Visitante</p>
+            <div class="entrada-campo">
+              <input id="entrada-senha" type="password" data-t-placeholder="senha" placeholder="Senha" aria-describedby="entrada-dica">
+              <button id="entrada-ir" type="submit" data-t-label="entrar" aria-label="Entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+            </div>
+            <p id="entrada-dica" data-t="senha_dica">Qualquer senha serve</p>
+          </form>
+          <p class="credito"><span data-t="credito">Desenvolvido por</span> <img src="marca/gr-simbolo.svg" alt="" width="16" height="16"> GR Brands<span class="ponto">.</span></p>
+        </div>
+      </section>
       <section id="tela-desktop" class="camada"></section>
     </div>
   </div>

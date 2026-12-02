@@ -102,6 +102,36 @@ caso('movimento reduzido vai direto à entrada, sem som', async (nav) => {
   await page.context().close();
 });
 
+
+// atalho para as próximas telas: com movimento reduzido, ligar vai direto à entrada
+async function naEntrada(nav, opcoes = {}) {
+  const page = await abrir(nav, { reducedMotion: 'reduce', locale: 'pt-BR', ...opcoes });
+  await page.click('#ligar');
+  await page.waitForSelector('#tela-entrada[data-ativa]', { state: 'attached' });
+  return page;
+}
+
+caso('entrada mostra visitante, hora, senha e o crédito; Enter entra', async (nav) => {
+  const page = await naEntrada(nav);
+  confere((await page.textContent('#entrada-nome')).trim() === 'Visitante', 'sem o nome Visitante');
+  confere(/^\d{1,2}:\d{2}$/.test((await page.textContent('#entrada-hora')).trim()), 'sem a hora');
+  confere(await page.isVisible('#entrada-senha'), 'sem o campo de senha');
+  const credito = await page.textContent('#entrada .credito');
+  confere(/Desenvolvido por/.test(credito) && /GR Brands/.test(credito), `crédito: ${credito}`);
+  confere(await page.isVisible('#entrada .credito img[src$="gr-simbolo.svg"]'), 'sem o símbolo da GR');
+  await page.fill('#entrada-senha', 'qualquer');
+  await page.press('#entrada-senha', 'Enter');
+  await page.waitForSelector('#tela-desktop[data-ativa]', { state: 'attached' });
+  await page.context().close();
+});
+
+caso('o botão de entrar também entra', async (nav) => {
+  const page = await naEntrada(nav);
+  await page.click('#entrada-ir');
+  await page.waitForSelector('#tela-desktop[data-ativa]', { state: 'attached' });
+  await page.context().close();
+});
+
 // ------------------------------------------------------------------ roda
 const navegador = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
 let falhou = false;
