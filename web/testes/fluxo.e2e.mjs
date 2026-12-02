@@ -22,6 +22,7 @@ const caso = (nome, fn) => casos.push({ nome, fn });
 async function abrir(navegador, opcoes = {}) {
   const ctx = await navegador.newContext({ viewport: { width: 1280, height: 800 }, ...opcoes });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
   page.erros = [];
   page.on('pageerror', (e) => page.erros.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') page.erros.push(m.text()); });
@@ -38,6 +39,18 @@ caso('página abre', async (nav) => {
   const robots = await page.getAttribute('meta[name=robots]', 'content');
   confere(/noindex/.test(robots), 'sem noindex');
   confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  await page.context().close();
+});
+
+
+caso('PT/EN troca o texto e fica depois de recarregar', async (nav) => {
+  const page = await abrir(nav, { locale: 'pt-BR' });
+  confere((await page.textContent('#ligar')).includes('Ligar'), 'não começou em português');
+  await page.click('#lingua [data-lingua=en]');
+  confere((await page.textContent('#ligar')).includes('Power on'), 'não trocou para o inglês');
+  await page.reload();
+  confere((await page.textContent('#ligar')).includes('Power on'), 'não ficou em inglês');
+  confere(await page.evaluate(() => document.documentElement.lang) === 'en', 'lang não virou en');
   await page.context().close();
 });
 
