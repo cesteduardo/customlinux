@@ -7,6 +7,10 @@ instalado, sem ambiente gráfico, e o transforma na solOS.
 
 ![Área de trabalho clara](docs/prints/01-area-de-trabalho-clara.jpg)
 
+## Vitrine no navegador
+
+A identidade nova (entrada com som, barra, dock, gaveta, janelas, claro e escuro) pode ser vista em **https://grbrands.com.br/solos/**, sem instalar nada. O código fica em `web/`; `web/publicar.sh` copia para a pasta do site e o deploy é um passo à parte.
+
 ## O que ela é
 
 - **Base:** Debian 13 (trixie), atualizado pelo próprio Debian.
