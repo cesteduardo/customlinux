@@ -58,9 +58,9 @@ passo "Menu de boot da solOS (BIOS e EFI): fundo preto, a marca, 3 segundos"
 cp -r /usr/share/live/build/bootloaders config/bootloaders
 cp "$AQUI/iso/boot/splash.svg" config/bootloaders/splash.svg
 sed -i 's/^timeout 0$/timeout 30/' config/bootloaders/isolinux/isolinux.cfg
-sed -i 's/^menu title Boot menu$/menu title solOS/' config/bootloaders/syslinux_common/menu.cfg
+sed -i -e 's/^menu title Boot menu.*/menu title solOS/' -e 's/menu label ^Utilities/menu label ^Utilitarios/' -e 's/menu title Utilities/menu title Utilitarios/' -e 's/menu label ^Back../menu label ^Voltar/' config/bootloaders/syslinux_common/menu.cfg
 sed -i -e 's/menu label ^Live system (@FLAVOUR@)/menu label ^Iniciar a solOS/' \
-       -e 's/menu label Live system (@FLAVOUR@ fail-safe mode)/menu label Iniciar a solOS (modo de segurança)/' \
+       -e 's/menu label Live system (@FLAVOUR@ fail-safe mode)/menu label Iniciar a solOS (modo seguro)/' \
   config/bootloaders/syslinux_common/live.cfg.in
 # GRUB (EFI): contagem de 3 segundos e nada de bipe ao abrir
 sed -i -e 's/^set default=0$/set default=0\nset timeout=3/' -e '/^insmod play$/d' -e '/^play 960 440/d' \
@@ -74,6 +74,7 @@ passo "Lista de pacotes"
 live-boot
 live-config
 live-config-systemd
+user-setup
 calamares
 calamares-settings-debian
 plymouth
@@ -118,7 +119,7 @@ chmod +x config/hooks/normal/9100-solos.hook.chroot
 cat > config/hooks/normal/9100-solos-rotulos.hook.binary <<'GANCHO'
 #!/bin/sh
 # os rótulos do menu do GRUB são gerados pelo live-build: aqui viram solOS
-[ -f boot/grub/grub.cfg ] && sed -i -e 's/Live system (amd64 fail-safe mode)/Iniciar a solOS (modo de segurança)/g' \
+[ -f boot/grub/grub.cfg ] && sed -i -e 's/Live system (amd64 fail-safe mode)/Iniciar a solOS (modo seguro)/g' \
   -e 's/Live system (amd64)/Iniciar a solOS/g' -e 's/Live system/solOS/g' boot/grub/grub.cfg
 true
 GANCHO
