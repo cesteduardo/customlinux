@@ -157,6 +157,7 @@ install -m644 "$A/wallpapers/"*.jpg /usr/share/backgrounds/solos/
 # ---------------------------------------------------------------------
 passo "Vidro, sessão e aparência"
 install -Dm644 "$A/picom/picom.conf" /etc/xdg/picom/solos.conf
+install -Dm644 "$A/system/xsession/90solos-picom" /etc/X11/Xsession.d/90solos-picom
 install -m755 "$A/bin/"solos-* /usr/local/bin/
 install -d /usr/share/solos/rofi
 install -m644 "$A/rofi/"*.rasi /usr/share/solos/rofi/

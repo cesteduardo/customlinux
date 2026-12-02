@@ -1,0 +1,12 @@
+# solOS: liga o compositor antes de qualquer janela da sessão existir.
+# (lido pelo /etc/X11/Xsession; o solos-sessao confere e religa se cair)
+# Assim o painel, o menu e a dock já nascem com canal alfa. Em máquina
+# virtual não: lá o picom não tem saída, e o solos-sessao liga o
+# compositor do xfwm4.
+if command -v picom >/dev/null 2>&1 && [ -r /etc/xdg/picom/solos.conf ] &&
+   ! systemd-detect-virt -q 2>/dev/null; then
+  REG="${XDG_CACHE_HOME:-$HOME/.cache}/solos-picom.log"
+  mkdir -p "$(dirname "$REG")" 2>/dev/null
+  echo "--- Xsession $(date +%T)" >>"$REG"
+  picom --config /etc/xdg/picom/solos.conf --daemon >>"$REG" 2>&1 || true
+fi

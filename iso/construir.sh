@@ -136,7 +136,7 @@ Type=Application
 Name=Instalar a solOS
 Comment=Grava a solOS no disco deste computador
 Exec=pkexec calamares
-Icon=system-software-install
+Icon=solos
 Categories=System;
 Terminal=false
 ATALHO

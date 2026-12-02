@@ -62,6 +62,12 @@ sudo iso/construir.sh
 Na VM, reserve 2 núcleos, 4 GB de RAM e 25 GB de disco. Ative o EFI se
 quiser testar o boot moderno; o BIOS também funciona.
 
+Numa máquina virtual sem aceleração 3D, o picom não consegue desenhar a
+tela (em GLX ela fica preta; em xrender ele cai). Por isso, quando a solOS
+percebe que está numa VM, quem compõe é o próprio xfwm4: a barra e a dock
+continuam translúcidas e as janelas têm sombra, mas sem o desfoque e sem os
+cantos redondos. Num computador de verdade, o vidro completo volta sozinho.
+
 ## Instalar sobre um Debian já instalado
 
 1. Instale o **Debian 13** pela imagem *netinst*. Na tela de software,
