@@ -27,7 +27,11 @@ SEGURANCA=https://security.debian.org/debian-security
 passo() { printf '\n\033[1;38;2;228;50;42m●\033[0m \033[1m%s\033[0m\n' "$*"; }
 
 [ "$(id -u)" -eq 0 ] || { echo "Rode como root." >&2; exit 1; }
-command -v lb >/dev/null || { echo "Instale o live-build: apt install live-build" >&2; exit 1; }
+for ferramenta in lb xorriso mksquashfs mcopy; do
+  command -v "$ferramenta" >/dev/null || {
+    echo "Falta $ferramenta. Instale: apt install live-build xorriso squashfs-tools mtools dosfstools grub-common grub-efi-amd64-bin grub-efi-ia32-bin grub-pc-bin syslinux syslinux-common isolinux fonts-dejavu-core librsvg2-bin apt-utils cpio dctrl-tools file bzip2 zstd" >&2
+    exit 1; }
+done
 
 passo "Pasta de trabalho: $OBRA"
 if [ -d "$OBRA" ]; then (cd "$OBRA" && lb clean --purge >/dev/null 2>&1 || true); fi
@@ -47,6 +51,7 @@ lb config \
   --memtest none \
   --firmware-binary false --firmware-chroot false \
   --cache false \
+  --build-with-chroot false \
   --bootappend-live "boot=live components quiet splash locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo username=solos hostname=solos user-fullname=solOS"
 
 passo "Lista de pacotes"
@@ -120,22 +125,10 @@ if [ -n "${SOLOS_PROXY:-}" ]; then
     "$SOLOS_PROXY" > chroot/etc/apt/apt.conf.d/00solos-construcao
 fi
 lb chroot
-# o proxy e o certificado da construção não podem ir para a ISO: saem do
-# sistema antes de ele ser separado para virar a imagem
+# o proxy e o certificado da construção não podem ir para a ISO
 rm -f chroot/etc/apt/apt.conf.d/00solos-construcao chroot/etc/apt/solos-construcao-ca.crt
-# binary_chroot move o sistema pronto para chroot/chroot (é dele que sai a
-# ISO); a pasta de fora vira só a caixa de ferramentas da etapa final, e só
-# ela recebe o proxy de novo, para baixar squashfs-tools, xorriso e afins
-lb binary_chroot
-if [ -n "${SOLOS_PROXY:-}" ]; then
-  install -Dm644 "$SOLOS_CA" chroot/etc/apt/solos-construcao-ca.crt
-  printf 'Acquire::https::Proxy "%s";\nAcquire::https::CaInfo "/etc/apt/solos-construcao-ca.crt";\n' \
-    "$SOLOS_PROXY" > chroot/etc/apt/apt.conf.d/00solos-construcao
-fi
-# conferência: nada da construção dentro do sistema que vira ISO
-if [ -e chroot/chroot/etc/apt/apt.conf.d/00solos-construcao ] || [ -e chroot/chroot/etc/apt/solos-construcao-ca.crt ]; then
-  echo "o proxy da construção vazou para a imagem; abortando" >&2; exit 1
-fi
+# a etapa final usa as ferramentas do sistema que constrói (xorriso,
+# squashfs-tools, grub, syslinux): nada é baixado nem instalado na imagem
 lb binary
 
 ISO="$OBRA/solos-$DATA-amd64.iso"

@@ -24,9 +24,8 @@ jobs:
       - name: Ferramentas
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends live-build git ca-certificates \
-            xorriso squashfs-tools mtools dosfstools grub-efi-amd64-bin grub-pc-bin \
-            syslinux syslinux-common isolinux debootstrap curl
+          apt-get install -y --no-install-recommends git ca-certificates debootstrap curl \
+            live-build xorriso squashfs-tools mtools dosfstools grub-common grub-efi-amd64-bin grub-efi-ia32-bin grub-pc-bin syslinux syslinux-common isolinux fonts-dejavu-core librsvg2-bin apt-utils cpio dctrl-tools file bzip2 zstd
 
       - uses: actions/checkout@v4
 
