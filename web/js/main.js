@@ -1,5 +1,7 @@
 // solOS: liga as peças da vitrine.
 import { aplicarTextos, guardarLingua, linguaSalva } from './textos.js';
+import { criarFluxo } from './fluxo.js';
+import { ligar, temWebGL2 } from './abertura.js';
 
 export const vitrine = { lingua: linguaSalva() };
 
@@ -10,6 +12,22 @@ function trocarLingua(lingua) {
   document.querySelectorAll('[data-lingua]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lingua === lingua)));
   window.dispatchEvent(new CustomEvent('solos:lingua', { detail: { lingua } }));
 }
-
 document.querySelectorAll('[data-lingua]').forEach((b) => b.addEventListener('click', () => trocarLingua(b.dataset.lingua)));
 trocarLingua(vitrine.lingua);
+
+// as telas seguem o fluxo
+export const fluxo = criarFluxo((estado) => {
+  document.querySelectorAll('#tela > .camada').forEach((c) => c.toggleAttribute('data-ativa', c.id === `tela-${estado}`));
+  window.dispatchEvent(new CustomEvent('solos:estado', { detail: { estado } }));
+});
+vitrine.fluxo = fluxo;
+
+document.getElementById('ligar').addEventListener('click', async () => {
+  if (!fluxo.ir('ligar')) return;
+  await ligar({
+    movimentoReduzido: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    webgl2: temWebGL2(),
+    tela: document.getElementById('tela-abertura'),
+  });
+  fluxo.ir('abertura-fim');
+});

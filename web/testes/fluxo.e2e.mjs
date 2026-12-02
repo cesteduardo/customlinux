@@ -54,6 +54,54 @@ caso('PT/EN troca o texto e fica depois de recarregar', async (nav) => {
   await page.context().close();
 });
 
+
+const ativa = (page, id) => page.waitForSelector(`#${id}[data-ativa]`, { state: 'attached' });
+
+caso('ligar passa pela abertura de vidro, toca o som e chega à entrada em até 5 s', async (nav) => {
+  const page = await abrir(nav);
+  const t0 = Date.now();
+  await page.click('#ligar');
+  await ativa(page, 'tela-abertura');
+  await page.waitForSelector('#tela-entrada[data-ativa]', { state: 'attached', timeout: 5000 });
+  const html = await page.evaluate(() => ({ ...document.documentElement.dataset }));
+  confere(html.abertura === 'vidro', `abertura = ${html.abertura}`);
+  confere(html.som === 'tocou', `som = ${html.som}`);
+  confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  console.log(`   (entrada em ${Date.now() - t0} ms)`);
+  await page.context().close();
+});
+
+caso('sem WebGL2 a abertura é em CSS e chega à entrada', async () => {
+  const nav2 = await chromium.launch({ executablePath: CHROME, args: ['--disable-webgl', '--disable-webgl2'] });
+  try {
+    const page = await abrir(nav2);
+    await page.click('#ligar');
+    await page.waitForSelector('#tela-entrada[data-ativa]', { state: 'attached', timeout: 5000 });
+    const abertura = await page.evaluate(() => document.documentElement.dataset.abertura);
+    confere(abertura === 'css', `abertura = ${abertura}`);
+    confere(page.erros.length === 0, `erros: ${page.erros.join(' | ')}`);
+  } finally { await nav2.close(); }
+});
+
+caso('som que falha não trava nem mostra erro', async (nav) => {
+  const page = await abrir(nav);
+  await page.route('**/entrada.mp3', (r) => r.abort());
+  await page.click('#ligar');
+  await page.waitForSelector('#tela-entrada[data-ativa]', { state: 'attached', timeout: 5000 });
+  const erros = page.erros.filter((e) => !/Failed to load resource/.test(e));
+  confere(erros.length === 0, `erros: ${erros.join(' | ')}`);
+  confere(await page.evaluate(() => document.documentElement.dataset.som) === 'falhou', 'som não marcado como falhou');
+  await page.context().close();
+});
+
+caso('movimento reduzido vai direto à entrada, sem som', async (nav) => {
+  const page = await abrir(nav, { reducedMotion: 'reduce' });
+  await page.click('#ligar');
+  await page.waitForSelector('#tela-entrada[data-ativa]', { state: 'attached', timeout: 1000 });
+  confere(await page.evaluate(() => document.documentElement.dataset.som) === undefined, 'tocou som');
+  await page.context().close();
+});
+
 // ------------------------------------------------------------------ roda
 const navegador = await chromium.launch({ executablePath: CHROME, args: ['--enable-unsafe-swiftshader'] });
 let falhou = false;
