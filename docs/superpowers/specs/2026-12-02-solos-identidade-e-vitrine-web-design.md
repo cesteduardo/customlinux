@@ -1,6 +1,6 @@
 # solOS: identidade própria, GNOME e vitrine web
 
-Data: 02/12/2026. Estado: aguardando aprovação.
+Data: 02/12/2026. Estado: aprovado pelo Eduardo em 02/12/2026.
 
 ## Intenção
 
@@ -134,6 +134,18 @@ Refazer o `install.sh` e a lista de pacotes para GNOME (sem os
 recomendados, só o escolhido); tema do Shell, Dash to Dock, Blur my Shell,
 cor de destaque, fontes, fundo e GDM com os valores aprovados; Plymouth leve
 e o som de entrada; reconstruir a ISO; pôr as fotos reais na vitrine.
+
+## Escritor: app instalado de verdade (pedido do Eduardo)
+
+- Entra pelo `.deb` do último lançamento de `cesteduardo/escritor` (hoje
+  `Escritor-2.8.2-linux-amd64.deb`), instalado pelo `apt` com as dependências.
+- Na ISO, o `.deb` é baixado na construção e vai embutido, como os temas de
+  ícones: a imagem não depende de rede para ter o Escritor.
+- O atalho que abria o site numa janela do Firefox sai. Se o `.deb` não puder
+  ser obtido, o instalador para e diz por quê, em vez de instalar um atalho.
+- Defeito atual que causava o atalho: o `install.sh` procura `_amd64.deb`, e o
+  nome publicado usa hífen (`-linux-amd64.deb`).
+- Atalho de teclado próprio e lugar fixo na dock.
 
 ## Decididos por mim (corrigir se não for isso)
 
